@@ -678,8 +678,9 @@ elif page == "📈 Distribution":
     st.subheader("Outliers (IQR Rule)")
     q1,q3 = s.quantile(.25), s.quantile(.75)
     iqr = q3-q1
-    outliers = dff[(dff[num_col]<q1-1.5*iqr)|(dff[num_col]>q3+1.5*iqr)][
-        ["Name","Sex","Age","Height","Weight","Sport","Year",num_col]]
+    base_cols = ["Name","Sex","Age","Height","Weight","Sport","Year"]
+    extra = [num_col] if num_col not in base_cols else []
+    outliers = dff[(dff[num_col]<q1-1.5*iqr)|(dff[num_col]>q3+1.5*iqr)][base_cols + extra]
     st.caption(f"{len(outliers):,} IQR outliers")
     st.dataframe(outliers.head(30), use_container_width=True)
 
