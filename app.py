@@ -72,12 +72,11 @@ st.markdown(f"""
 <style>
 
 /* ══════════════════════════════════════════════
-   BASE — Page & sidebar backgrounds
+   BASE — backgrounds
 ══════════════════════════════════════════════ */
 html, body {{ background:{BG} !important; }}
 
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"],
+/* Main content area only — NOT the top header bar */
 [data-testid="stMainBlockContainer"],
 [data-testid="block-container"],
 .main .block-container {{
@@ -86,6 +85,23 @@ html, body {{ background:{BG} !important; }}
     font-family: -apple-system,"Segoe UI",system-ui,sans-serif;
 }}
 
+/* Top header bar — keep it neutral so its own icons stay visible */
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+header[data-testid="stHeader"] {{
+    background:{BG} !important;
+    border-bottom: 1px solid {BORDER} !important;
+}}
+/* Header icons / buttons — always visible */
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] svg,
+[data-testid="stToolbar"] button,
+[data-testid="stToolbar"] svg {{
+    color:{TEXT} !important;
+    fill:{TEXT} !important;
+}}
+
+/* Sidebar */
 [data-testid="stSidebar"],
 [data-testid="stSidebar"] > div:first-child {{
     background:{SIDEBAR} !important;
@@ -93,34 +109,36 @@ html, body {{ background:{BG} !important; }}
 }}
 
 /* ══════════════════════════════════════════════
-   GLOBAL TEXT  — covers every tag with !important
+   GLOBAL TEXT — main content only (NOT header toolbar)
 ══════════════════════════════════════════════ */
-[data-testid="stAppViewContainer"] h1,
-[data-testid="stAppViewContainer"] h2,
-[data-testid="stAppViewContainer"] h3,
-[data-testid="stAppViewContainer"] h4,
-[data-testid="stAppViewContainer"] h5,
-[data-testid="stAppViewContainer"] p,
-[data-testid="stAppViewContainer"] li,
-[data-testid="stAppViewContainer"] span:not(.torch-flame):not(.torch-label),
-[data-testid="stAppViewContainer"] label,
-[data-testid="stAppViewContainer"] .stMarkdown,
-[data-testid="stAppViewContainer"] .stMarkdown *,
-[data-testid="stAppViewContainer"] [data-testid="stText"],
-[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] {{
+[data-testid="stMainBlockContainer"] h1,
+[data-testid="stMainBlockContainer"] h2,
+[data-testid="stMainBlockContainer"] h3,
+[data-testid="stMainBlockContainer"] h4,
+[data-testid="stMainBlockContainer"] h5,
+[data-testid="stMainBlockContainer"] p,
+[data-testid="stMainBlockContainer"] li,
+[data-testid="stMainBlockContainer"] span:not(.torch-flame):not(.torch-label),
+[data-testid="stMainBlockContainer"] label,
+[data-testid="stMainBlockContainer"] .stMarkdown,
+[data-testid="stMainBlockContainer"] .stMarkdown *,
+[data-testid="stMainBlockContainer"] [data-testid="stText"],
+[data-testid="stMainBlockContainer"] [data-testid="stCaptionContainer"] {{
     color:{TEXT} !important;
 }}
 
-/* Sidebar text */
+/* Sidebar text — only direct content elements, not all divs */
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3,
 [data-testid="stSidebar"] p,
-[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] span:not(.torch-flame):not(.torch-label),
 [data-testid="stSidebar"] label,
-[data-testid="stSidebar"] div,
 [data-testid="stSidebar"] .stMarkdown,
-[data-testid="stSidebar"] .stMarkdown * {{
+[data-testid="stSidebar"] .stMarkdown *,
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+[data-testid="stSidebar"] small {{
     color:{TEXT} !important;
     font-size:13.5px;
 }}
