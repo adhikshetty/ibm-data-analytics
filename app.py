@@ -21,116 +21,187 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Global CSS ────────────────────────────────────────────────────────────────
-st.markdown("""
+# ── Theme state ───────────────────────────────────────────────────────────────
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+
+# ── Theme variables ───────────────────────────────────────────────────────────
+if st.session_state.dark_mode:
+    BG        = "#0f172a"
+    BG2       = "#1e293b"
+    SIDEBAR   = "#1e293b"
+    BORDER    = "#334155"
+    TEXT      = "#f1f5f9"
+    TEXT_MUT  = "#94a3b8"
+    ACCENT    = "#38bdf8"
+    KPI_NUM   = "#38bdf8"
+    TITLE_COL = "#e2e8f0"
+    BANNER_BG = "#1e3a5f"
+    BANNER_BR = "#2563eb"
+    BANNER_TX = "#93c5fd"
+    DIV_COLOR = "#334155"
+    TORCH_BG  = "rgba(15,23,42,.92)"
+    TORCH_BR  = "#334155"
+    TORCH_TX  = "#e2e8f0"
+    BTN_BG    = "#38bdf8"
+    BTN_TX    = "#0f172a"
+    PLOT_TPL  = "plotly_dark"
+else:
+    BG        = "#f8f9fb"
+    BG2       = "#ffffff"
+    SIDEBAR   = "#ffffff"
+    BORDER    = "#e5e7eb"
+    TEXT      = "#1f2328"
+    TEXT_MUT  = "#6b7280"
+    ACCENT    = "#3b82f6"
+    KPI_NUM   = "#1e3a5f"
+    TITLE_COL = "#1e3a5f"
+    BANNER_BG = "#eff6ff"
+    BANNER_BR = "#bfdbfe"
+    BANNER_TX = "#1d4ed8"
+    DIV_COLOR = "#e5e7eb"
+    TORCH_BG  = "rgba(255,255,255,.92)"
+    TORCH_BR  = "#e5e7eb"
+    TORCH_TX  = "#1e3a5f"
+    BTN_BG    = "#1e3a5f"
+    BTN_TX    = "#ffffff"
+    PLOT_TPL  = "plotly_white"
+
+# ── Global CSS (theme-aware) ──────────────────────────────────────────────────
+st.markdown(f"""
 <style>
 /* ── Base ── */
-html, body, [data-testid="stAppViewContainer"] {
-    background: #f8f9fb;
+html, body, [data-testid="stAppViewContainer"] {{
+    background: {BG};
+    color: {TEXT};
     font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-}
-[data-testid="stSidebar"] {
-    background: #ffffff;
-    border-right: 1px solid #e5e7eb;
-}
-[data-testid="stSidebar"] * { font-size: 13.5px; }
+}}
+[data-testid="stSidebar"] {{
+    background: {SIDEBAR};
+    border-right: 1px solid {BORDER};
+}}
+[data-testid="stSidebar"] * {{ font-size: 13.5px; color: {TEXT}; }}
+/* sidebar selectbox / slider labels */
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stSlider label {{
+    color: {TEXT} !important;
+}}
+/* main content text */
+[data-testid="stMainBlockContainer"], [data-testid="block-container"] {{
+    color: {TEXT};
+}}
+h1, h2, h3, h4, p, span, div {{ color: {TEXT}; }}
 
-/* ── Sidebar title ── */
-.sidebar-brand {
-    font-size: 17px !important;
-    font-weight: 700;
-    color: #1e3a5f;
-    padding: 0 0 4px 0;
-    letter-spacing: -0.3px;
-}
-.sidebar-sub {
-    font-size: 11px;
-    color: #9ca3af;
-    margin-bottom: 16px;
-}
-/* ── Filter section header ── */
-.filter-header {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #6b7280;
-    margin: 18px 0 6px 0;
-}
+/* ── Sidebar brand ── */
+.sidebar-brand {{
+    font-size: 17px !important; font-weight: 700;
+    color: {TITLE_COL}; padding: 0 0 4px 0; letter-spacing: -0.3px;
+}}
+.sidebar-sub {{ font-size: 11px; color: {TEXT_MUT}; margin-bottom: 16px; }}
+
+/* ── Filter header ── */
+.filter-header {{
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: {TEXT_MUT}; margin: 18px 0 6px 0;
+}}
+
 /* ── KPI cards ── */
-.kpi-row { display:flex; gap:14px; margin-bottom:20px; }
-.kpi-card {
-    flex:1; background:#fff; border:1px solid #e5e7eb;
+.kpi-row {{ display:flex; gap:14px; margin-bottom:20px; }}
+.kpi-card {{
+    flex:1; background:{BG2}; border:1px solid {BORDER};
     border-radius:10px; padding:18px 20px 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.04);
-}
-.kpi-icon { font-size:22px; margin-bottom:4px; }
-.kpi-num  { font-size:28px; font-weight:800; color:#1e3a5f; line-height:1.1; }
-.kpi-lbl  { font-size:12px; color:#6b7280; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}}
+.kpi-icon {{ font-size:22px; margin-bottom:4px; }}
+.kpi-num  {{ font-size:28px; font-weight:800; color:{KPI_NUM}; line-height:1.1; }}
+.kpi-lbl  {{ font-size:12px; color:{TEXT_MUT}; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }}
 
-/* ── Page heading ── */
-.page-title {
-    font-size:22px; font-weight:700; color:#1e3a5f;
+/* ── Page title ── */
+.page-title {{
+    font-size:22px; font-weight:700; color:{TITLE_COL};
     margin-bottom:4px; letter-spacing:-0.4px;
-}
-.page-sub { font-size:13px; color:#6b7280; margin-bottom:16px; }
+}}
 
 /* ── Info banner ── */
-.info-banner {
-    background:#eff6ff; border:1px solid #bfdbfe;
+.info-banner {{
+    background:{BANNER_BG}; border:1px solid {BANNER_BR};
     border-radius:8px; padding:10px 14px;
-    font-size:13px; color:#1d4ed8; margin-bottom:14px;
-}
+    font-size:13px; color:{BANNER_TX}; margin-bottom:14px;
+}}
+.info-banner * {{ color:{BANNER_TX} !important; }}
 
-/* ── Section divider ── */
-.section-divider { border:none; border-top:1px solid #e5e7eb; margin:20px 0; }
+/* ── Divider ── */
+.section-divider {{ border:none; border-top:1px solid {DIV_COLOR}; margin:20px 0; }}
 
-/* ── Table tweaks ── */
-[data-testid="stDataFrame"] { border-radius:8px !important; }
+/* ── DataFrame ── */
+[data-testid="stDataFrame"] {{ border-radius:8px !important; }}
 
-/* ── Download btn ── */
-.stDownloadButton > button {
-    background:#1e3a5f !important; color:#fff !important;
+/* ── Download button ── */
+.stDownloadButton > button {{
+    background:{BTN_BG} !important; color:{BTN_TX} !important;
     border:none !important; border-radius:7px !important;
     padding:8px 20px !important; font-size:13px !important;
-}
-.stDownloadButton > button:hover { background:#2d5390 !important; }
+}}
+.stDownloadButton > button:hover {{ opacity:.85; }}
 
-/* ── Animated torch ── */
-@keyframes flicker {
-  0%   { opacity:1;   transform: scale(1)   rotate(-2deg); }
-  25%  { opacity:.85; transform: scale(1.05) rotate(2deg);  }
-  50%  { opacity:1;   transform: scale(.97) rotate(-1deg); }
-  75%  { opacity:.9;  transform: scale(1.03) rotate(1deg);  }
-  100% { opacity:1;   transform: scale(1)   rotate(-2deg); }
-}
-.torch-wrap {
-    position:fixed; top:12px; right:18px; z-index:9999;
+/* ── Metric ── */
+[data-testid="stMetricValue"] {{ color:{ACCENT} !important; }}
+[data-testid="stMetricDelta"]  {{ display:none; }}
+[data-testid="stMetricLabel"]  {{ color:{TEXT_MUT} !important; }}
+
+/* ── Input / selectbox / slider backgrounds ── */
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stTextInput"] > div > div > input {{
+    background:{BG2} !important; color:{TEXT} !important;
+    border-color:{BORDER} !important;
+}}
+
+/* ── Torch animation ── */
+@keyframes flicker {{
+  0%   {{ opacity:1;   transform: scale(1)   rotate(-2deg); }}
+  25%  {{ opacity:.85; transform: scale(1.05) rotate(2deg);  }}
+  50%  {{ opacity:1;   transform: scale(.97) rotate(-1deg); }}
+  75%  {{ opacity:.9;  transform: scale(1.03) rotate(1deg);  }}
+  100% {{ opacity:1;   transform: scale(1)   rotate(-2deg); }}
+}}
+.torch-wrap {{
+    position:fixed; top:12px; right:68px; z-index:9999;
     display:flex; align-items:center; gap:8px;
-    background:rgba(255,255,255,.92); border:1px solid #e5e7eb;
+    background:{TORCH_BG}; border:1px solid {TORCH_BR};
     border-radius:30px; padding:5px 14px 5px 10px;
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
     pointer-events:none;
-}
-.torch-flame {
+}}
+.torch-flame {{
     font-size:22px;
     animation: flicker 1.6s ease-in-out infinite;
     display:inline-block;
-}
-.torch-label { font-size:12px; font-weight:600; color:#1e3a5f; }
+}}
+.torch-label {{ font-size:12px; font-weight:600; color:{TORCH_TX}; }}
 
-/* ── Explore nav active ── */
-[data-testid="stRadio"] > div > label[data-baseweb="radio"] > div:first-child {
-    border-color: #3b82f6 !important;
-}
-
-/* ── Metric delta hide ── */
-[data-testid="stMetricDelta"] { display:none; }
+/* ── Theme toggle button (in sidebar) ── */
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button {{
+    background: {BG2} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 8px !important;
+    color: {TEXT} !important;
+    font-size: 18px !important;
+    padding: 4px 6px !important;
+    min-height: 36px !important;
+    transition: background .2s, transform .1s;
+}}
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover {{
+    background: {ACCENT} !important;
+    color: #fff !important;
+    transform: scale(1.08);
+}}
 
 /* ── Tabs ── */
-.stTabs [data-baseweb="tab"] {
-    font-size:13px; padding:8px 16px;
-}
+.stTabs [data-baseweb="tab"] {{ font-size:13px; padding:8px 16px; }}
+
+/* ── Expander ── */
+[data-testid="stExpander"] {{ background:{BG2}; border:1px solid {BORDER} !important; border-radius:8px; }}
 </style>
 
 <!-- Animated torch top-right -->
@@ -172,8 +243,20 @@ MEDALS_COLORS = {"Gold":"#f59e0b","Silver":"#9ca3af","Bronze":"#b45309"}
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown('<div class="sidebar-brand">🏅 P28 · Olympic History</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sidebar-sub">120 years · 1896 – 2016</div>', unsafe_allow_html=True)
+    # ── Brand + theme toggle row ──────────────────────────────────────────────
+    brand_col, toggle_col = st.columns([3, 1])
+    with brand_col:
+        st.markdown('<div class="sidebar-brand">🏅 P28 · Olympic History</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sidebar-sub">120 years · 1896 – 2016</div>', unsafe_allow_html=True)
+    with toggle_col:
+        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+        # Dark/Light toggle — rendered as a stylish button
+        icon  = "🌙" if not st.session_state.dark_mode else "☀️"
+        label = "Dark" if not st.session_state.dark_mode else "Light"
+        if st.button(f"{icon}", help=f"Switch to {label} mode", key="theme_btn",
+                     use_container_width=True):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
 
     st.markdown('<div class="filter-header">Filters</div>', unsafe_allow_html=True)
 
@@ -344,7 +427,7 @@ elif page == "📋 Profile":
     miss_df = pd.DataFrame(list(miss_data.items()), columns=["Column","Missing %"]).sort_values("Missing %", ascending=False)
     fig = px.bar(miss_df, x="Column", y="Missing %", title="Missing % per Column",
                  color="Missing %", color_continuous_scale="Reds",
-                 template="plotly_white")
+                 template=PLOT_TPL)
     fig.update_layout(height=320)
     st.plotly_chart(fig, use_container_width=True)
 
@@ -392,7 +475,7 @@ elif page == "📈 Distribution":
     fig.add_vline(x=s.median(), line_dash="dot", line_color="#ef4444",
                   annotation_text=f"Median {s.median():.1f}", row=1, col=1)
     fig.add_trace(go.Box(x=s, name=num_col, marker_color="#3b82f6", boxmean=True), row=1, col=2)
-    fig.update_layout(title=f"{num_col} Distribution", showlegend=False, height=380, template="plotly_white")
+    fig.update_layout(title=f"{num_col} Distribution", showlegend=False, height=380, template=PLOT_TPL)
     st.plotly_chart(fig, use_container_width=True)
 
     st.subheader(f"{num_col}: Medallists vs Non-Medallists")
@@ -403,7 +486,7 @@ elif page == "📈 Distribution":
     fig2.add_trace(go.Histogram(x=dff[dff["Medal_won"]==1][num_col].dropna(),
                                 name="Medallist", opacity=0.75, histnorm="probability density",
                                 marker_color="#f97316"))
-    fig2.update_layout(barmode="overlay", height=360, template="plotly_white",
+    fig2.update_layout(barmode="overlay", height=360, template=PLOT_TPL,
                        title=f"{num_col}: Medallists vs Non-Medallists")
     st.plotly_chart(fig2, use_container_width=True)
 
@@ -428,7 +511,7 @@ elif page == "📈 Distribution":
         top15 = pd.concat([top15, pd.DataFrame([{cat_col:"Other","Count":other_n,"Pct":round(other_n/vc["Count"].sum()*100,1)}])])
         vc = top15
     fig3 = px.bar(vc, x=cat_col, y="Count", text="Pct", title=f"{cat_col} Distribution",
-                  color="Count", color_continuous_scale="Blues", template="plotly_white")
+                  color="Count", color_continuous_scale="Blues", template=PLOT_TPL)
     fig3.update_traces(texttemplate="%{text}%", textposition="outside")
     fig3.update_layout(height=380)
     st.plotly_chart(fig3, use_container_width=True)
@@ -509,7 +592,7 @@ elif page == "🔗 Correlation":
     fig = px.imshow(corr, text_auto=True, color_continuous_scale="RdBu_r",
                     zmin=-1, zmax=1,
                     title=f"{method.capitalize()} Correlation Heatmap", aspect="auto",
-                    template="plotly_white")
+                    template=PLOT_TPL)
     fig.update_layout(height=440)
     st.plotly_chart(fig, use_container_width=True)
 
@@ -533,7 +616,7 @@ elif page == "🔗 Correlation":
     fig_sc = px.scatter(sample_sc, x=x_col, y=y_col, color=color_col,
                         opacity=0.4, trendline="ols",
                         title=f"{x_col} vs {y_col}",
-                        template="plotly_white")
+                        template=PLOT_TPL)
     fig_sc.update_layout(height=420)
     st.plotly_chart(fig_sc, use_container_width=True)
 
@@ -545,7 +628,7 @@ elif page == "🔗 Correlation":
     fig_hw = px.scatter(sub_sp, x="Height", y="Weight", color="Sport",
                         opacity=0.4, facet_col="Sex", trendline="ols",
                         title="Height vs Weight by Sport & Sex",
-                        template="plotly_white")
+                        template=PLOT_TPL)
     fig_hw.update_layout(height=440)
     st.plotly_chart(fig_hw, use_container_width=True)
 
@@ -568,7 +651,7 @@ elif page == "📊 Visualisations":
                    annotation_text="50% parity")
     fig1.update_layout(title="Women's Share of Summer Olympic Athletes (1896–2016)",
                        xaxis_title="Year", yaxis_title="% Female Athletes",
-                       height=380, template="plotly_white")
+                       height=380, template=PLOT_TPL)
     st.plotly_chart(fig1, use_container_width=True)
 
     # 2 Physical trend
@@ -582,7 +665,7 @@ elif page == "📊 Visualisations":
                                   line=dict(color="#3b82f6", width=2)), row=row, col=c_idx)
     fig2.update_layout(height=360, showlegend=False,
                        title="Physical Attributes of Summer Athletes Over Time",
-                       template="plotly_white")
+                       template=PLOT_TPL)
     st.plotly_chart(fig2, use_container_width=True)
 
     # 3 Medal leaderboard
@@ -593,7 +676,7 @@ elif page == "📊 Visualisations":
         fig3.add_trace(go.Bar(name=medal, x=top20["region"], y=top20[medal],
                               marker_color=color))
     fig3.update_layout(barmode="stack", title="Top 20 Countries — All-Time Medals",
-                       xaxis_tickangle=-40, height=440, template="plotly_white")
+                       xaxis_tickangle=-40, height=440, template=PLOT_TPL)
     st.plotly_chart(fig3, use_container_width=True)
 
     # 4 India medals bar
@@ -603,7 +686,7 @@ elif page == "📊 Visualisations":
                   color_discrete_map=MEDALS_COLORS, barmode="stack",
                   title="India's Olympic Medals by Sport",
                   category_orders={"Medal_clean":["Gold","Silver","Bronze"]},
-                  template="plotly_white")
+                  template=PLOT_TPL)
     fig4.update_layout(xaxis_tickangle=-40, height=420)
     st.plotly_chart(fig4, use_container_width=True)
 
@@ -612,7 +695,7 @@ elif page == "📊 Visualisations":
     india_yr = india.groupby("Year")["Medal_won"].sum().reset_index(name="Medals")
     fig5 = px.line(india_yr, x="Year", y="Medals", markers=True,
                    title="India's Total Medals per Games",
-                   color_discrete_sequence=["#22c55e"], template="plotly_white")
+                   color_discrete_sequence=["#22c55e"], template=PLOT_TPL)
     fig5.update_layout(height=350)
     st.plotly_chart(fig5, use_container_width=True)
 
@@ -622,7 +705,7 @@ elif page == "📊 Visualisations":
                   x="Sport", y="Median_BMI", color="Median_BMI",
                   color_continuous_scale="RdYlGn_r",
                   title="Median BMI by Sport (Top 30)",
-                  template="plotly_white")
+                  template=PLOT_TPL)
     fig6.update_layout(xaxis_tickangle=-50, height=440)
     st.plotly_chart(fig6, use_container_width=True)
 
@@ -638,7 +721,7 @@ elif page == "📊 Visualisations":
     fig7 = px.line(sub_trend, x="Year", y="Total", color="region",
                    facet_col="Season" if sel_seas_viz=="Both" else None,
                    markers=True, title="Medal Trend by Country",
-                   labels={"Total":"Total Medals"}, template="plotly_white")
+                   labels={"Total":"Total Medals"}, template=PLOT_TPL)
     fig7.update_layout(height=420)
     st.plotly_chart(fig7, use_container_width=True)
 
@@ -652,7 +735,7 @@ elif page == "📊 Visualisations":
                       facet_col="Sex", opacity=0.5,
                       hover_data=["Name","Age","Medal_clean"],
                       title="Height vs Weight by Sport",
-                      template="plotly_white")
+                      template=PLOT_TPL)
     fig8.update_layout(height=460)
     st.plotly_chart(fig8, use_container_width=True)
 
@@ -708,13 +791,13 @@ elif page == "🌍 Country":
         sport_m = sub_c_m.groupby(["Sport","Medal_clean"]).size().reset_index(name="Count")
         fig_c1 = px.bar(sport_m, x="Sport", y="Count", color="Medal_clean",
                         color_discrete_map=MEDALS_COLORS, barmode="stack",
-                        title=f"{country} — Medals by Sport", template="plotly_white")
+                        title=f"{country} — Medals by Sport", template=PLOT_TPL)
         fig_c1.update_layout(xaxis_tickangle=-40, height=420)
         st.plotly_chart(fig_c1, use_container_width=True)
 
         yr_m = sub_c_m.groupby("Year")["Medal_won"].sum().reset_index(name="Medals")
         fig_c2 = px.line(yr_m, x="Year", y="Medals", markers=True,
-                         title=f"{country} — Medals per Games", template="plotly_white")
+                         title=f"{country} — Medals per Games", template=PLOT_TPL)
         st.plotly_chart(fig_c2, use_container_width=True)
 
         st.subheader("Top Athletes")
@@ -749,14 +832,14 @@ elif page == "🏅 Sport Explorer":
                        hover_data=["Name","Age","Medal_clean"],
                        title=f"{sport} — Height vs Weight",
                        color_discrete_map={"M":"#3b82f6","F":"#f97316"},
-                       template="plotly_white")
+                       template=PLOT_TPL)
     st.plotly_chart(fig_s, use_container_width=True)
 
     yr_s = sub_s.drop_duplicates(subset=["ID","Year"]).groupby(["Year","Sex"]).size().reset_index(name="Athletes")
     fig_st = px.line(yr_s, x="Year", y="Athletes", color="Sex", markers=True,
                      title=f"{sport} — Athletes per Games",
                      color_discrete_map={"M":"#3b82f6","F":"#f97316"},
-                     template="plotly_white")
+                     template=PLOT_TPL)
     st.plotly_chart(fig_st, use_container_width=True)
 
     st.subheader("Top Countries by Medals")
@@ -768,7 +851,7 @@ elif page == "🏅 Sport Explorer":
                      title=f"Top Countries — {sport} Medals",
                      labels={"Medal_won":"Medals"},
                      color="Medal_won", color_continuous_scale="Blues",
-                     template="plotly_white")
+                     template=PLOT_TPL)
     st.plotly_chart(fig_sc2, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
