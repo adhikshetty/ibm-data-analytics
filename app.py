@@ -70,138 +70,305 @@ else:
 # ── Global CSS (theme-aware) ──────────────────────────────────────────────────
 st.markdown(f"""
 <style>
-/* ── Base ── */
-html, body, [data-testid="stAppViewContainer"] {{
-    background: {BG};
-    color: {TEXT};
-    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+
+/* ══════════════════════════════════════════════
+   BASE — Page & sidebar backgrounds
+══════════════════════════════════════════════ */
+html, body {{ background:{BG} !important; }}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+[data-testid="block-container"],
+.main .block-container {{
+    background:{BG} !important;
+    color:{TEXT} !important;
+    font-family: -apple-system,"Segoe UI",system-ui,sans-serif;
 }}
-[data-testid="stSidebar"] {{
-    background: {SIDEBAR};
-    border-right: 1px solid {BORDER};
+
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div:first-child {{
+    background:{SIDEBAR} !important;
+    border-right: 1px solid {BORDER} !important;
 }}
-[data-testid="stSidebar"] * {{ font-size: 13.5px; color: {TEXT}; }}
-/* sidebar selectbox / slider labels */
+
+/* ══════════════════════════════════════════════
+   GLOBAL TEXT  — covers every tag with !important
+══════════════════════════════════════════════ */
+[data-testid="stAppViewContainer"] h1,
+[data-testid="stAppViewContainer"] h2,
+[data-testid="stAppViewContainer"] h3,
+[data-testid="stAppViewContainer"] h4,
+[data-testid="stAppViewContainer"] h5,
+[data-testid="stAppViewContainer"] p,
+[data-testid="stAppViewContainer"] li,
+[data-testid="stAppViewContainer"] span:not(.torch-flame):not(.torch-label),
+[data-testid="stAppViewContainer"] label,
+[data-testid="stAppViewContainer"] .stMarkdown,
+[data-testid="stAppViewContainer"] .stMarkdown *,
+[data-testid="stAppViewContainer"] [data-testid="stText"],
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] {{
+    color:{TEXT} !important;
+}}
+
+/* Sidebar text */
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
 [data-testid="stSidebar"] label,
-[data-testid="stSidebar"] .stSelectbox label,
-[data-testid="stSidebar"] .stSlider label {{
-    color: {TEXT} !important;
-}}
-/* main content text */
-[data-testid="stMainBlockContainer"], [data-testid="block-container"] {{
-    color: {TEXT};
-}}
-h1, h2, h3, h4, p, span, div {{ color: {TEXT}; }}
-
-/* ── Sidebar brand ── */
-.sidebar-brand {{
-    font-size: 17px !important; font-weight: 700;
-    color: {TITLE_COL}; padding: 0 0 4px 0; letter-spacing: -0.3px;
-}}
-.sidebar-sub {{ font-size: 11px; color: {TEXT_MUT}; margin-bottom: 16px; }}
-
-/* ── Filter header ── */
-.filter-header {{
-    font-size: 11px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 1px; color: {TEXT_MUT}; margin: 18px 0 6px 0;
+[data-testid="stSidebar"] div,
+[data-testid="stSidebar"] .stMarkdown,
+[data-testid="stSidebar"] .stMarkdown * {{
+    color:{TEXT} !important;
+    font-size:13.5px;
 }}
 
-/* ── KPI cards ── */
+/* ══════════════════════════════════════════════
+   INPUTS — selectbox, text input, slider
+══════════════════════════════════════════════ */
+/* Selectbox trigger */
+[data-testid="stSelectbox"] > div > div > div {{
+    background:{BG2} !important;
+    color:{TEXT} !important;
+    border-color:{BORDER} !important;
+}}
+/* Selectbox dropdown option text */
+[data-testid="stSelectbox"] span,
+[data-testid="stSelectbox"] p {{
+    color:{TEXT} !important;
+}}
+/* Text input */
+[data-testid="stTextInput"] input {{
+    background:{BG2} !important;
+    color:{TEXT} !important;
+    border-color:{BORDER} !important;
+}}
+[data-testid="stTextInput"] input::placeholder {{
+    color:{TEXT_MUT} !important;
+}}
+/* Multiselect */
+[data-testid="stMultiSelect"] > div > div {{
+    background:{BG2} !important;
+    color:{TEXT} !important;
+    border-color:{BORDER} !important;
+}}
+[data-testid="stMultiSelect"] span {{
+    color:{TEXT} !important;
+}}
+/* Slider track label */
+[data-testid="stSlider"] p,
+[data-testid="stSlider"] span {{
+    color:{TEXT} !important;
+}}
+
+/* ══════════════════════════════════════════════
+   BUTTONS — standard st.button
+══════════════════════════════════════════════ */
+button[kind="secondary"],
+button[kind="secondaryFormSubmit"],
+[data-testid="baseButton-secondary"] {{
+    background:{BG2} !important;
+    color:{TEXT} !important;
+    border:1px solid {BORDER} !important;
+}}
+button[kind="secondary"]:hover,
+[data-testid="baseButton-secondary"]:hover {{
+    background:{ACCENT} !important;
+    color:#ffffff !important;
+    border-color:{ACCENT} !important;
+}}
+button[kind="primary"],
+[data-testid="baseButton-primary"] {{
+    background:{ACCENT} !important;
+    color:#ffffff !important;
+    border:none !important;
+}}
+button[kind="primary"]:hover,
+[data-testid="baseButton-primary"]:hover {{
+    opacity:0.85 !important;
+}}
+
+/* ── Download button ── */
+.stDownloadButton > button {{
+    background:{BTN_BG} !important;
+    color:{BTN_TX} !important;
+    border:none !important;
+    border-radius:7px !important;
+    padding:8px 20px !important;
+    font-size:13px !important;
+    font-weight:600 !important;
+}}
+.stDownloadButton > button:hover {{
+    opacity:.82 !important;
+}}
+.stDownloadButton > button * {{
+    color:{BTN_TX} !important;
+}}
+
+/* ── Theme toggle (small emoji btn in sidebar top-right column) ── */
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button {{
+    background:{BG2} !important;
+    color:{TEXT} !important;
+    border:1px solid {BORDER} !important;
+    border-radius:8px !important;
+    font-size:18px !important;
+    padding:4px !important;
+    min-height:36px !important;
+    transition:background .18s, transform .12s;
+}}
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover {{
+    background:{ACCENT} !important;
+    color:#fff !important;
+    border-color:{ACCENT} !important;
+    transform:scale(1.1);
+}}
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button * {{
+    color:{TEXT} !important;
+}}
+div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover * {{
+    color:#fff !important;
+}}
+
+/* ══════════════════════════════════════════════
+   METRICS
+══════════════════════════════════════════════ */
+[data-testid="stMetricValue"]  {{ color:{ACCENT}   !important; }}
+[data-testid="stMetricLabel"]  {{ color:{TEXT_MUT} !important; }}
+[data-testid="stMetricDelta"]  {{ display:none; }}
+
+/* ══════════════════════════════════════════════
+   TABLES / DATAFRAMES
+══════════════════════════════════════════════ */
+[data-testid="stDataFrame"] {{
+    border-radius:8px !important;
+    background:{BG2} !important;
+}}
+[data-testid="stDataFrame"] th,
+[data-testid="stDataFrame"] td {{
+    color:{TEXT} !important;
+    background:{BG2} !important;
+}}
+
+/* ══════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════ */
+.stTabs [data-baseweb="tab"] {{
+    font-size:13px; padding:8px 16px;
+    color:{TEXT} !important;
+}}
+.stTabs [data-baseweb="tab-list"] {{
+    background:{BG2} !important;
+    border-bottom:1px solid {BORDER} !important;
+}}
+.stTabs [aria-selected="true"] {{
+    color:{ACCENT} !important;
+    border-bottom:2px solid {ACCENT} !important;
+}}
+
+/* ══════════════════════════════════════════════
+   EXPANDERS
+══════════════════════════════════════════════ */
+[data-testid="stExpander"] {{
+    background:{BG2} !important;
+    border:1px solid {BORDER} !important;
+    border-radius:8px;
+}}
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span {{
+    color:{TEXT} !important;
+}}
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] p,
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] span {{
+    color:{TEXT} !important;
+}}
+
+/* ══════════════════════════════════════════════
+   RADIO (Explore nav)
+══════════════════════════════════════════════ */
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] span {{
+    color:{TEXT} !important;
+}}
+[data-testid="stRadio"] > div > label[data-baseweb="radio"] > div:first-child {{
+    border-color:{ACCENT} !important;
+}}
+
+/* ══════════════════════════════════════════════
+   ALERTS / info / success / warning
+══════════════════════════════════════════════ */
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {{
+    color: inherit !important;
+}}
+
+/* ══════════════════════════════════════════════
+   CUSTOM COMPONENTS
+══════════════════════════════════════════════ */
+/* KPI cards */
 .kpi-row {{ display:flex; gap:14px; margin-bottom:20px; }}
 .kpi-card {{
     flex:1; background:{BG2}; border:1px solid {BORDER};
     border-radius:10px; padding:18px 20px 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    box-shadow:0 1px 4px rgba(0,0,0,.1);
 }}
 .kpi-icon {{ font-size:22px; margin-bottom:4px; }}
-.kpi-num  {{ font-size:28px; font-weight:800; color:{KPI_NUM}; line-height:1.1; }}
-.kpi-lbl  {{ font-size:12px; color:{TEXT_MUT}; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }}
+.kpi-num  {{ font-size:28px; font-weight:800; color:{KPI_NUM} !important; line-height:1.1; }}
+.kpi-lbl  {{ font-size:12px; color:{TEXT_MUT} !important; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }}
 
-/* ── Page title ── */
+/* Page title */
 .page-title {{
-    font-size:22px; font-weight:700; color:{TITLE_COL};
+    font-size:22px; font-weight:700; color:{TITLE_COL} !important;
     margin-bottom:4px; letter-spacing:-0.4px;
 }}
 
-/* ── Info banner ── */
+/* Sidebar brand */
+.sidebar-brand {{
+    font-size:17px !important; font-weight:700;
+    color:{TITLE_COL} !important; padding:0 0 4px 0; letter-spacing:-0.3px;
+}}
+.sidebar-sub {{ font-size:11px; color:{TEXT_MUT} !important; margin-bottom:16px; }}
+
+/* Filter section header */
+.filter-header {{
+    font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:1px; color:{TEXT_MUT} !important; margin:18px 0 6px 0;
+}}
+
+/* Info banner */
 .info-banner {{
     background:{BANNER_BG}; border:1px solid {BANNER_BR};
     border-radius:8px; padding:10px 14px;
-    font-size:13px; color:{BANNER_TX}; margin-bottom:14px;
+    font-size:13px; color:{BANNER_TX} !important; margin-bottom:14px;
 }}
-.info-banner * {{ color:{BANNER_TX} !important; }}
+.info-banner, .info-banner * {{ color:{BANNER_TX} !important; }}
 
-/* ── Divider ── */
+/* Section divider */
 .section-divider {{ border:none; border-top:1px solid {DIV_COLOR}; margin:20px 0; }}
 
-/* ── DataFrame ── */
-[data-testid="stDataFrame"] {{ border-radius:8px !important; }}
-
-/* ── Download button ── */
-.stDownloadButton > button {{
-    background:{BTN_BG} !important; color:{BTN_TX} !important;
-    border:none !important; border-radius:7px !important;
-    padding:8px 20px !important; font-size:13px !important;
-}}
-.stDownloadButton > button:hover {{ opacity:.85; }}
-
-/* ── Metric ── */
-[data-testid="stMetricValue"] {{ color:{ACCENT} !important; }}
-[data-testid="stMetricDelta"]  {{ display:none; }}
-[data-testid="stMetricLabel"]  {{ color:{TEXT_MUT} !important; }}
-
-/* ── Input / selectbox / slider backgrounds ── */
-[data-testid="stSelectbox"] > div > div,
-[data-testid="stTextInput"] > div > div > input {{
-    background:{BG2} !important; color:{TEXT} !important;
-    border-color:{BORDER} !important;
-}}
-
-/* ── Torch animation ── */
+/* ══════════════════════════════════════════════
+   ANIMATED TORCH (top-right badge)
+══════════════════════════════════════════════ */
 @keyframes flicker {{
-  0%   {{ opacity:1;   transform: scale(1)   rotate(-2deg); }}
-  25%  {{ opacity:.85; transform: scale(1.05) rotate(2deg);  }}
-  50%  {{ opacity:1;   transform: scale(.97) rotate(-1deg); }}
-  75%  {{ opacity:.9;  transform: scale(1.03) rotate(1deg);  }}
-  100% {{ opacity:1;   transform: scale(1)   rotate(-2deg); }}
+  0%   {{ opacity:1;   transform:scale(1)   rotate(-2deg); }}
+  25%  {{ opacity:.85; transform:scale(1.05) rotate(2deg);  }}
+  50%  {{ opacity:1;   transform:scale(.97)  rotate(-1deg); }}
+  75%  {{ opacity:.9;  transform:scale(1.03) rotate(1deg);  }}
+  100% {{ opacity:1;   transform:scale(1)   rotate(-2deg); }}
 }}
 .torch-wrap {{
     position:fixed; top:12px; right:68px; z-index:9999;
     display:flex; align-items:center; gap:8px;
     background:{TORCH_BG}; border:1px solid {TORCH_BR};
     border-radius:30px; padding:5px 14px 5px 10px;
-    box-shadow:0 2px 8px rgba(0,0,0,.12);
+    box-shadow:0 2px 8px rgba(0,0,0,.14);
     pointer-events:none;
 }}
-.torch-flame {{
-    font-size:22px;
-    animation: flicker 1.6s ease-in-out infinite;
-    display:inline-block;
-}}
-.torch-label {{ font-size:12px; font-weight:600; color:{TORCH_TX}; }}
+.torch-flame {{ font-size:22px; animation:flicker 1.6s ease-in-out infinite; display:inline-block; }}
+.torch-label {{ font-size:12px; font-weight:600; color:{TORCH_TX} !important; }}
 
-/* ── Theme toggle button (in sidebar) ── */
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button {{
-    background: {BG2} !important;
-    border: 1px solid {BORDER} !important;
-    border-radius: 8px !important;
-    color: {TEXT} !important;
-    font-size: 18px !important;
-    padding: 4px 6px !important;
-    min-height: 36px !important;
-    transition: background .2s, transform .1s;
-}}
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover {{
-    background: {ACCENT} !important;
-    color: #fff !important;
-    transform: scale(1.08);
-}}
-
-/* ── Tabs ── */
-.stTabs [data-baseweb="tab"] {{ font-size:13px; padding:8px 16px; }}
-
-/* ── Expander ── */
-[data-testid="stExpander"] {{ background:{BG2}; border:1px solid {BORDER} !important; border-radius:8px; }}
 </style>
 
 <!-- Animated torch top-right -->
