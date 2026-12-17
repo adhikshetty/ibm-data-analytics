@@ -456,8 +456,9 @@ elif page == "📊 Visualisation":
 
     # Chart 7: Medals over time for selected country (faceted)
     st.subheader("Medal Trend by Country & Season (Small Multiples)")
-    sel_countries = st.multiselect("Countries", sorted(leaderboard["region"].head(20).tolist()),
-                                   default=["USA","Russia","China","India"])
+    _country_opts = sorted(leaderboard["region"].head(20).tolist())
+    _defaults = [c for c in ["USA","Russia","China","UK"] if c in _country_opts]
+    sel_countries = st.multiselect("Countries", _country_opts, default=_defaults)
     sel_seas_viz = st.radio("Season", ["Summer","Winter","Both"], horizontal=True)
     sub_trend = medals_cy[medals_cy["region"].isin(sel_countries)]
     if sel_seas_viz != "Both":
