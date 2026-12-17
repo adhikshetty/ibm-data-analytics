@@ -27,45 +27,57 @@ if "dark_mode" not in st.session_state:
 
 # ── Theme variables ───────────────────────────────────────────────────────────
 if st.session_state.dark_mode:
-    BG        = "#0f172a"
-    BG2       = "#1e293b"
-    SIDEBAR   = "#1e293b"
-    BORDER    = "#334155"
-    TEXT      = "#f1f5f9"
-    TEXT_MUT  = "#94a3b8"
-    ACCENT    = "#38bdf8"
-    KPI_NUM   = "#38bdf8"
-    TITLE_COL = "#e2e8f0"
-    BANNER_BG = "#1e3a5f"
-    BANNER_BR = "#2563eb"
-    BANNER_TX = "#93c5fd"
-    DIV_COLOR = "#334155"
-    TORCH_BG  = "rgba(15,23,42,.92)"
-    TORCH_BR  = "#334155"
-    TORCH_TX  = "#e2e8f0"
-    BTN_BG    = "#38bdf8"
-    BTN_TX    = "#0f172a"
-    PLOT_TPL  = "plotly_dark"
+    BG         = "#0f172a"
+    BG2        = "#1e293b"
+    SIDEBAR    = "#1e293b"
+    BORDER     = "#334155"
+    TEXT       = "#f1f5f9"
+    TEXT_MUT   = "#94a3b8"
+    ACCENT     = "#38bdf8"
+    KPI_NUM    = "#38bdf8"
+    TITLE_COL  = "#e2e8f0"
+    BANNER_BG  = "#1e3a5f"
+    BANNER_BR  = "#2563eb"
+    BANNER_TX  = "#93c5fd"
+    DIV_COLOR  = "#334155"
+    TORCH_BG   = "rgba(15,23,42,.92)"
+    TORCH_BR   = "#334155"
+    TORCH_TX   = "#e2e8f0"
+    BTN_BG     = "#38bdf8"
+    BTN_TX     = "#0f172a"
+    PLOT_TPL   = "plotly_dark"
+    # alert colours — dark mode
+    INFO_BG    = "#1e3a5f";  INFO_TX   = "#93c5fd"
+    SUCCESS_BG = "#14532d";  SUCCESS_TX= "#86efac"
+    WARN_BG    = "#451a03";  WARN_TX   = "#fde68a"
+    ERR_BG     = "#450a0a";  ERR_TX    = "#fca5a5"
+    INPUT_BG   = "#1e293b"
 else:
-    BG        = "#f8f9fb"
-    BG2       = "#ffffff"
-    SIDEBAR   = "#ffffff"
-    BORDER    = "#e5e7eb"
-    TEXT      = "#1f2328"
-    TEXT_MUT  = "#6b7280"
-    ACCENT    = "#3b82f6"
-    KPI_NUM   = "#1e3a5f"
-    TITLE_COL = "#1e3a5f"
-    BANNER_BG = "#eff6ff"
-    BANNER_BR = "#bfdbfe"
-    BANNER_TX = "#1d4ed8"
-    DIV_COLOR = "#e5e7eb"
-    TORCH_BG  = "rgba(255,255,255,.92)"
-    TORCH_BR  = "#e5e7eb"
-    TORCH_TX  = "#1e3a5f"
-    BTN_BG    = "#1e3a5f"
-    BTN_TX    = "#ffffff"
-    PLOT_TPL  = "plotly_white"
+    BG         = "#f8f9fb"
+    BG2        = "#ffffff"
+    SIDEBAR    = "#ffffff"
+    BORDER     = "#e5e7eb"
+    TEXT       = "#1f2328"
+    TEXT_MUT   = "#6b7280"
+    ACCENT     = "#3b82f6"
+    KPI_NUM    = "#1e3a5f"
+    TITLE_COL  = "#1e3a5f"
+    BANNER_BG  = "#eff6ff"
+    BANNER_BR  = "#bfdbfe"
+    BANNER_TX  = "#1d4ed8"
+    DIV_COLOR  = "#e5e7eb"
+    TORCH_BG   = "rgba(255,255,255,.92)"
+    TORCH_BR   = "#e5e7eb"
+    TORCH_TX   = "#1e3a5f"
+    BTN_BG     = "#1e3a5f"
+    BTN_TX     = "#ffffff"
+    PLOT_TPL   = "plotly_white"
+    # alert colours — light mode
+    INFO_BG    = "#eff6ff";  INFO_TX   = "#1d4ed8"
+    SUCCESS_BG = "#f0fdf4";  SUCCESS_TX= "#15803d"
+    WARN_BG    = "#fffbeb";  WARN_TX   = "#92400e"
+    ERR_BG     = "#fef2f2";  ERR_TX    = "#b91c1c"
+    INPUT_BG   = "#ffffff"
 
 # ── Global CSS (theme-aware) ──────────────────────────────────────────────────
 st.markdown(f"""
@@ -158,26 +170,38 @@ header[data-testid="stHeader"] {{
     color:{TEXT} !important;
 }}
 /* Text input */
-[data-testid="stTextInput"] input {{
-    background:{BG2} !important;
+[data-testid="stTextInput"] input,
+[data-testid="stTextInput"] > div {{
+    background:{INPUT_BG} !important;
     color:{TEXT} !important;
     border-color:{BORDER} !important;
 }}
 [data-testid="stTextInput"] input::placeholder {{
     color:{TEXT_MUT} !important;
 }}
-/* Multiselect */
-[data-testid="stMultiSelect"] > div > div {{
-    background:{BG2} !important;
+/* Multiselect box + tags */
+[data-testid="stMultiSelect"] > div > div,
+[data-testid="stMultiSelect"] > div > div > div {{
+    background:{INPUT_BG} !important;
     color:{TEXT} !important;
     border-color:{BORDER} !important;
 }}
 [data-testid="stMultiSelect"] span {{
     color:{TEXT} !important;
 }}
+/* Selectbox inner value */
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stSelectbox"] > div > div > div,
+[data-testid="stSelectbox"] > div > div > div > div {{
+    background:{INPUT_BG} !important;
+    color:{TEXT} !important;
+    border-color:{BORDER} !important;
+}}
 /* Slider track label */
 [data-testid="stSlider"] p,
-[data-testid="stSlider"] span {{
+[data-testid="stSlider"] span,
+[data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSlider"] [data-testid="stTickBarMax"] {{
     color:{TEXT} !important;
 }}
 
@@ -315,10 +339,54 @@ div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover *
 }}
 
 /* ══════════════════════════════════════════════
-   ALERTS / info / success / warning
+   ALERTS — info / success / warning / error
+   Each has its own background+text so it stays
+   readable in both light and dark mode.
 ══════════════════════════════════════════════ */
+[data-testid="stAlert"] {{
+    border-radius: 8px !important;
+}}
+/* info (st.info) */
+[data-testid="stAlert"][data-baseweb="notification"][kind="info"],
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-info"]) {{
+    background:{INFO_BG} !important;
+    border-color:{INFO_TX} !important;
+}}
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-info"]) p,
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-info"]) span {{
+    color:{INFO_TX} !important;
+}}
+/* success (st.success) */
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-success"]) {{
+    background:{SUCCESS_BG} !important;
+    border-color:{SUCCESS_TX} !important;
+}}
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-success"]) p,
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-success"]) span {{
+    color:{SUCCESS_TX} !important;
+}}
+/* warning (st.warning) */
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-warning"]) {{
+    background:{WARN_BG} !important;
+    border-color:{WARN_TX} !important;
+}}
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-warning"]) p,
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-warning"]) span {{
+    color:{WARN_TX} !important;
+}}
+/* error (st.error) */
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-error"]) {{
+    background:{ERR_BG} !important;
+    border-color:{ERR_TX} !important;
+}}
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-error"]) p,
+div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-error"]) span {{
+    color:{ERR_TX} !important;
+}}
+/* Fallback: any alert text should not be invisible */
 [data-testid="stAlert"] p,
-[data-testid="stAlert"] span {{
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div {{
     color: inherit !important;
 }}
 
