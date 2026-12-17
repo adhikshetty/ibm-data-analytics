@@ -1,9 +1,7 @@
 """
-Olympic Games Data Analysis — Streamlit App
-============================================
-Run with:  streamlit run app.py
-Pages: Data Table · Profile · Distribution · Statistics · Correlation ·
-       Visualisation · Insights · Country · Sport Explorer · Athlete Search
+P28 Olympic History — Streamlit Dashboard
+==========================================
+Run:  streamlit run app.py
 """
 import streamlit as st
 import pandas as pd
@@ -15,7 +13,134 @@ from scipy import stats as scipy_stats
 import os, json, warnings
 warnings.filterwarnings("ignore")
 
-# ── Paths ────────────────────────────────────────────────────────────────────
+# ── Page config ───────────────────────────────────────────────────────────────
+st.set_page_config(
+    page_title="P28 · Olympic History",
+    page_icon="🏅",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ── Global CSS ────────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+/* ── Base ── */
+html, body, [data-testid="stAppViewContainer"] {
+    background: #f8f9fb;
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+[data-testid="stSidebar"] {
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+}
+[data-testid="stSidebar"] * { font-size: 13.5px; }
+
+/* ── Sidebar title ── */
+.sidebar-brand {
+    font-size: 17px !important;
+    font-weight: 700;
+    color: #1e3a5f;
+    padding: 0 0 4px 0;
+    letter-spacing: -0.3px;
+}
+.sidebar-sub {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 16px;
+}
+/* ── Filter section header ── */
+.filter-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+    margin: 18px 0 6px 0;
+}
+/* ── KPI cards ── */
+.kpi-row { display:flex; gap:14px; margin-bottom:20px; }
+.kpi-card {
+    flex:1; background:#fff; border:1px solid #e5e7eb;
+    border-radius:10px; padding:18px 20px 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+.kpi-icon { font-size:22px; margin-bottom:4px; }
+.kpi-num  { font-size:28px; font-weight:800; color:#1e3a5f; line-height:1.1; }
+.kpi-lbl  { font-size:12px; color:#6b7280; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+
+/* ── Page heading ── */
+.page-title {
+    font-size:22px; font-weight:700; color:#1e3a5f;
+    margin-bottom:4px; letter-spacing:-0.4px;
+}
+.page-sub { font-size:13px; color:#6b7280; margin-bottom:16px; }
+
+/* ── Info banner ── */
+.info-banner {
+    background:#eff6ff; border:1px solid #bfdbfe;
+    border-radius:8px; padding:10px 14px;
+    font-size:13px; color:#1d4ed8; margin-bottom:14px;
+}
+
+/* ── Section divider ── */
+.section-divider { border:none; border-top:1px solid #e5e7eb; margin:20px 0; }
+
+/* ── Table tweaks ── */
+[data-testid="stDataFrame"] { border-radius:8px !important; }
+
+/* ── Download btn ── */
+.stDownloadButton > button {
+    background:#1e3a5f !important; color:#fff !important;
+    border:none !important; border-radius:7px !important;
+    padding:8px 20px !important; font-size:13px !important;
+}
+.stDownloadButton > button:hover { background:#2d5390 !important; }
+
+/* ── Animated torch ── */
+@keyframes flicker {
+  0%   { opacity:1;   transform: scale(1)   rotate(-2deg); }
+  25%  { opacity:.85; transform: scale(1.05) rotate(2deg);  }
+  50%  { opacity:1;   transform: scale(.97) rotate(-1deg); }
+  75%  { opacity:.9;  transform: scale(1.03) rotate(1deg);  }
+  100% { opacity:1;   transform: scale(1)   rotate(-2deg); }
+}
+.torch-wrap {
+    position:fixed; top:12px; right:18px; z-index:9999;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.92); border:1px solid #e5e7eb;
+    border-radius:30px; padding:5px 14px 5px 10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    pointer-events:none;
+}
+.torch-flame {
+    font-size:22px;
+    animation: flicker 1.6s ease-in-out infinite;
+    display:inline-block;
+}
+.torch-label { font-size:12px; font-weight:600; color:#1e3a5f; }
+
+/* ── Explore nav active ── */
+[data-testid="stRadio"] > div > label[data-baseweb="radio"] > div:first-child {
+    border-color: #3b82f6 !important;
+}
+
+/* ── Metric delta hide ── */
+[data-testid="stMetricDelta"] { display:none; }
+
+/* ── Tabs ── */
+.stTabs [data-baseweb="tab"] {
+    font-size:13px; padding:8px 16px;
+}
+</style>
+
+<!-- Animated torch top-right -->
+<div class="torch-wrap">
+  <span class="torch-flame">🔥</span>
+  <span class="torch-label">P28 · Olympic History</span>
+</div>
+""", unsafe_allow_html=True)
+
+# ── Paths & data ─────────────────────────────────────────────────────────────
 DIR = os.path.dirname(os.path.abspath(__file__))
 
 @st.cache_data
@@ -26,13 +151,13 @@ def load_data():
 
 @st.cache_data
 def load_agg():
-    medals_cy  = pd.read_parquet(os.path.join(DIR, "medals_country_year.parquet"))
-    leaderboard= pd.read_parquet(os.path.join(DIR, "medals_leaderboard.parquet"))
-    women      = pd.read_parquet(os.path.join(DIR, "women_share_year.parquet"))
-    bmi_sport  = pd.read_parquet(os.path.join(DIR, "bmi_sport.parquet"))
-    phys_trend = pd.read_parquet(os.path.join(DIR, "physical_trend.parquet"))
-    india      = pd.read_parquet(os.path.join(DIR, "india_medals.parquet"))
-    cs         = pd.read_parquet(os.path.join(DIR, "centre_spread.parquet"))
+    medals_cy   = pd.read_parquet(os.path.join(DIR, "medals_country_year.parquet"))
+    leaderboard = pd.read_parquet(os.path.join(DIR, "medals_leaderboard.parquet"))
+    women       = pd.read_parquet(os.path.join(DIR, "women_share_year.parquet"))
+    bmi_sport   = pd.read_parquet(os.path.join(DIR, "bmi_sport.parquet"))
+    phys_trend  = pd.read_parquet(os.path.join(DIR, "physical_trend.parquet"))
+    india       = pd.read_parquet(os.path.join(DIR, "india_medals.parquet"))
+    cs          = pd.read_parquet(os.path.join(DIR, "centre_spread.parquet"))
     return medals_cy, leaderboard, women, bmi_sport, phys_trend, india, cs
 
 @st.cache_data
@@ -43,100 +168,153 @@ def load_insights():
 df = load_data()
 medals_cy, leaderboard, women, bmi_sport, phys_trend, india, centre_spread = load_agg()
 insights_data = load_insights()
-
 MEDALS_COLORS = {"Gold":"#f59e0b","Silver":"#9ca3af","Bronze":"#b45309"}
-PAGES = [
-    "🗂 Data Table",
-    "📋 Profile",
-    "📈 Distribution",
-    "📐 Statistics",
-    "🔗 Correlation",
-    "📊 Visualisation",
-    "💡 Insights",
-    "🌍 Country",
-    "🏅 Sport Explorer",
-    "🔍 Athlete Search",
-]
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
-st.sidebar.title("🏅 Olympic Explorer")
-page = st.sidebar.radio("Navigate", PAGES)
+with st.sidebar:
+    st.markdown('<div class="sidebar-brand">🏅 P28 · Olympic History</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-sub">120 years · 1896 – 2016</div>', unsafe_allow_html=True)
 
-st.sidebar.markdown("---")
-st.sidebar.subheader("Global Filters")
-all_seasons = ["All","Summer","Winter"]
-sel_season = st.sidebar.selectbox("Season", all_seasons)
-year_min, year_max = int(df["Year"].min()), int(df["Year"].max())
-sel_years = st.sidebar.slider("Year range", year_min, year_max, (year_min, year_max))
-sel_sex  = st.sidebar.multiselect("Sex", ["M","F"], default=["M","F"])
+    st.markdown('<div class="filter-header">Filters</div>', unsafe_allow_html=True)
 
-def filter_df(d):
+    # 1 Season
+    sel_season = st.selectbox("🌍 Season", ["All","Summer","Winter"], key="season")
+
+    # 2 Year range
+    year_min, year_max = int(df["Year"].min()), int(df["Year"].max())
+    sel_years = st.slider("📅 Year Range", year_min, year_max, (year_min, year_max), key="years")
+
+    # 3 Sport
+    sports_list = ["All"] + sorted(df["Sport"].unique().tolist())
+    sel_sport = st.selectbox("🏃 Sport", sports_list, key="sport")
+
+    # 4 Sex
+    sel_sex_opt = st.selectbox("⚥ Sex", ["All","Male","Female"], key="sex")
+
+    # 5 Country / NOC
+    regions_list = ["All"] + sorted(df["region"].dropna().unique().tolist())
+    sel_region = st.selectbox("🌐 Country / NOC", regions_list, key="region")
+
+    st.markdown('<div class="filter-header">Explore</div>', unsafe_allow_html=True)
+    page = st.radio(
+        "navigate",
+        ["🗂 Data Table", "📋 Profile", "📈 Distribution",
+         "📐 Statistics", "🔗 Correlation", "📊 Visualisations",
+         "💡 Insights", "🌍 Country", "🏅 Sport Explorer", "🔍 Athlete Search"],
+        label_visibility="collapsed",
+        key="page",
+    )
+
+    st.markdown("---")
+    st.caption("Source: Kaggle — 120 Years of Olympic History  \nBuilt with IBM Bob 🤖")
+
+# ── Filter helper ─────────────────────────────────────────────────────────────
+def apply_filters(d: pd.DataFrame) -> pd.DataFrame:
     out = d.copy()
     if sel_season != "All":
-        out = out[out["Season"]==sel_season]
-    out = out[(out["Year"]>=sel_years[0]) & (out["Year"]<=sel_years[1])]
-    out = out[out["Sex"].isin(sel_sex)]
+        out = out[out["Season"] == sel_season]
+    out = out[(out["Year"] >= sel_years[0]) & (out["Year"] <= sel_years[1])]
+    if sel_sport != "All":
+        out = out[out["Sport"] == sel_sport]
+    if sel_sex_opt == "Male":
+        out = out[out["Sex"] == "M"]
+    elif sel_sex_opt == "Female":
+        out = out[out["Sex"] == "F"]
+    if sel_region != "All":
+        out = out[out["region"] == sel_region]
     return out
 
-dff = filter_df(df)
+dff = apply_filters(df)
 
-# ── KPI Row ──────────────────────────────────────────────────────────────────
-def kpi_row(d):
-    cols = st.columns(5)
-    cols[0].metric("Athletes",  f"{d['ID'].nunique():,}")
-    cols[1].metric("Countries", f"{d['NOC'].nunique():,}")
-    cols[2].metric("Sports",    f"{d['Sport'].nunique():,}")
-    cols[3].metric("Events",    f"{d['Event'].nunique():,}")
-    cols[4].metric("Medals",    f"{d['Medal_won'].sum():,}")
+# ── KPI row ───────────────────────────────────────────────────────────────────
+def kpi_row(d: pd.DataFrame):
+    athletes  = d["ID"].nunique()
+    countries = d["NOC"].nunique()
+    sports    = d["Sport"].nunique()
+    medals    = d["Medal_won"].sum()
+    st.markdown(f"""
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon">🏃</div>
+        <div class="kpi-num">{athletes:,}</div>
+        <div class="kpi-lbl">Athletes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🌍</div>
+        <div class="kpi-num">{countries:,}</div>
+        <div class="kpi-lbl">Countries</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏃</div>
+        <div class="kpi-num">{sports:,}</div>
+        <div class="kpi-lbl">Sports</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🥇</div>
+        <div class="kpi-num">{medals:,}</div>
+        <div class="kpi-lbl">Medals</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 1 — Data Table
+# PAGE — Data Table
 # ══════════════════════════════════════════════════════════════════════════════
 if page == "🗂 Data Table":
-    st.title("🗂 Data Table")
-    st.markdown("""
-    > **One row** in this table is **one athlete's participation in one specific event at one specific Olympic Games.**
-    """)
+    st.markdown('<div class="page-title">Data Table</div>', unsafe_allow_html=True)
     kpi_row(dff)
-    st.markdown("---")
 
-    tab1, tab2, tab3 = st.tabs(["Head (20)", "Tail (20)", "Random Sample (20)"])
-    with tab1: st.dataframe(dff.head(20), use_container_width=True)
-    with tab2: st.dataframe(dff.tail(20), use_container_width=True)
-    with tab3: st.dataframe(dff.sample(min(20,len(dff)), random_state=42), use_container_width=True)
+    st.markdown(
+        '<div class="info-banner">ℹ️ One row represents one athlete competing in one Olympic event in one Games.</div>',
+        unsafe_allow_html=True,
+    )
 
-    st.markdown("---")
+    # Search bar
+    search = st.text_input("🔍 Search athlete, team, sport or event", placeholder="e.g. Phelps, India, Swimming")
+
+    TABLE_COLS = ["Name","Sex","Age","Height","Weight","Team","NOC","Games","Year","Season","City","Sport","Event"]
+    display_df = dff[TABLE_COLS].copy().reset_index(drop=True)
+    display_df.index += 1
+    display_df.index.name = "Rank"
+
+    if search:
+        mask = display_df.apply(lambda col: col.astype(str).str.contains(search, case=False, na=False)).any(axis=1)
+        display_df = display_df[mask]
+
+    st.caption(f"Showing **{len(display_df):,}** rows")
+    st.dataframe(display_df, use_container_width=True, height=460)
+
+    # Download
+    csv_bytes = display_df.reset_index().to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label="⬇️  Download Filtered Data (CSV)",
+        data=csv_bytes,
+        file_name="olympic_filtered.csv",
+        mime="text/csv",
+    )
+
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Column Guide")
     col_guide = {
-        "ID":"Unique integer identifying each athlete","Name":"Full athlete name",
-        "Sex":"M or F","Age":"Age at time of Games (years, NaN if unknown)",
-        "Height":"Height in cm (NaN if unknown)","Weight":"Weight in kg (NaN if unknown)",
-        "Team":"Country/team label","NOC":"3-letter Olympic committee code",
-        "Games":"Year + Season string","Year":"4-digit year",
+        "Name":"Full athlete name","Sex":"M or F","Age":"Age at Games (years)",
+        "Height":"Height in cm","Weight":"Weight in kg","Team":"Country/team label",
+        "NOC":"3-letter Olympic code","Games":"Year + Season","Year":"4-digit year",
         "Season":"Summer or Winter","City":"Host city","Sport":"Sport category",
-        "Event":"Specific event","Medal":"Gold/Silver/Bronze or No Medal",
-        "region":"Country name from NOC lookup","BMI":"Weight/Height² (derived)",
-        "Age_band":"Age group (derived)","Medal_won":"1 if medal, 0 if not (derived)",
+        "Event":"Specific event",
     }
     st.table(pd.DataFrame(list(col_guide.items()), columns=["Column","Meaning"]))
 
-    st.subheader("Coverage")
-    c1, c2 = st.columns(2)
-    games_list = df[["Year","Season","City"]].drop_duplicates().sort_values("Year")
-    c1.markdown(f"**Years:** {df['Year'].min()} – {df['Year'].max()}")
-    c1.markdown(f"**Games:** {df['Games'].nunique()}")
-    c1.markdown(f"**Cities:** {df['City'].nunique()}")
-    c2.dataframe(games_list.tail(15), use_container_width=True)
+    with st.expander("🗓 All Games & Host Cities"):
+        games_list = df[["Year","Season","City"]].drop_duplicates().sort_values("Year")
+        st.dataframe(games_list, use_container_width=True, height=420)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 2 — Profile
+# PAGE — Profile
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📋 Profile":
-    st.title("📋 Profile & Data Description")
+    st.markdown('<div class="page-title">Profile & Data Description</div>', unsafe_allow_html=True)
     kpi_row(dff)
-    st.markdown("---")
 
-    # Profile table
     st.subheader("Column Profile")
     col_types = {
         "ID":"ID/key","Name":"free text","Sex":"categorical binary",
@@ -155,130 +333,118 @@ elif page == "📋 Profile":
             uniq = dff[col].nunique(dropna=True)
             ex   = str(dff[col].dropna().iloc[0])[:30] if dff[col].notna().any() else "—"
             rows.append({"Column":col,"dtype":str(dff[col].dtype),
-                         "Missing%":f"{miss:.1f}%","Unique":uniq,"Example":ex,
-                         "Type":col_types.get(col,"?")})
+                         "Missing %":f"{miss:.1f}%","Unique":uniq,"Example":ex,
+                         "Day-1 Type":col_types.get(col,"?")})
         except: pass
     st.dataframe(pd.DataFrame(rows), use_container_width=True)
 
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Missing Values")
     miss_data = {c: dff[c].isna().mean()*100 for c in dff.columns if dff[c].isna().any()}
     miss_df = pd.DataFrame(list(miss_data.items()), columns=["Column","Missing %"]).sort_values("Missing %", ascending=False)
     fig = px.bar(miss_df, x="Column", y="Missing %", title="Missing % per Column",
-                 color="Missing %", color_continuous_scale="Reds")
+                 color="Missing %", color_continuous_scale="Reds",
+                 template="plotly_white")
+    fig.update_layout(height=320)
     st.plotly_chart(fig, use_container_width=True)
 
-    st.markdown("---")
-    st.subheader("Numeric Summary (describe)")
-    st.dataframe(dff[["Age","Height","Weight","BMI","Year"]].describe().T.round(2), use_container_width=True)
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Numeric Summary")
+        st.dataframe(dff[["Age","Height","Weight","BMI","Year"]].describe().T.round(2), use_container_width=True)
+    with c2:
+        st.subheader("Duplicate Check")
+        exact = dff.duplicated().sum()
+        id_ev = dff.duplicated(subset=["ID","Event","Year"]).sum()
+        st.metric("Exact duplicate rows", f"{exact:,}")
+        st.metric("Dups on (ID, Event, Year)", f"{id_ev:,}")
 
-    st.subheader("Categorical Summary (describe)")
+    st.subheader("Categorical Summary")
     st.dataframe(dff.select_dtypes("object").describe().T, use_container_width=True)
 
-    st.markdown("---")
-    st.subheader("Duplicate Check")
-    exact = dff.duplicated().sum()
-    id_ev = dff.duplicated(subset=["ID","Event","Year"]).sum()
-    c1, c2 = st.columns(2)
-    c1.metric("Exact duplicate rows", f"{exact:,}")
-    c2.metric("Dups on (ID,Event,Year)", f"{id_ev:,}")
-
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 3 — Distribution
+# PAGE — Distribution
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📈 Distribution":
-    st.title("📈 Distribution")
+    st.markdown('<div class="page-title">Distribution</div>', unsafe_allow_html=True)
     kpi_row(dff)
-    st.markdown("---")
 
     num_col = st.selectbox("Select numeric column", ["Age","Height","Weight","BMI"])
     s = dff[num_col].dropna()
 
-    # Centre & spread
-    st.subheader("Centre & Spread")
     sk = scipy_stats.skew(s)
     ku = scipy_stats.kurtosis(s)
     sk_label = "symmetric" if abs(sk)<0.5 else ("right-skewed" if sk>0 else "left-skewed")
-    cs_cols = st.columns(7)
-    cs_cols[0].metric("Mean",   f"{s.mean():.1f}")
-    cs_cols[1].metric("Median", f"{s.median():.1f}")
-    cs_cols[2].metric("Std",    f"{s.std():.1f}")
-    cs_cols[3].metric("IQR",    f"{s.quantile(.75)-s.quantile(.25):.1f}")
-    cs_cols[4].metric("Min",    f"{s.min():.0f}")
-    cs_cols[5].metric("Max",    f"{s.max():.0f}")
-    cs_cols[6].metric("Skew",   f"{sk:.3f} ({sk_label})")
 
-    # Histogram + box
+    cs_cols = st.columns(7)
+    for col_w, label, val in zip(cs_cols,
+            ["Mean","Median","Std","IQR","Min","Max","Skew"],
+            [s.mean(), s.median(), s.std(),
+             s.quantile(.75)-s.quantile(.25),
+             s.min(), s.max(), sk]):
+        col_w.metric(label, f"{val:.1f}" if label != "Skew" else f"{val:.3f} ({sk_label})")
+
     fig = make_subplots(rows=1, cols=2, subplot_titles=["Histogram","Box Plot"])
     fig.add_trace(go.Histogram(x=s, nbinsx=50, name=num_col,
-                               marker_color="#3b82d4", opacity=0.8), row=1, col=1)
+                               marker_color="#3b82f6", opacity=0.85), row=1, col=1)
     fig.add_vline(x=s.mean(), line_dash="dash", line_color="#1e3a5f",
                   annotation_text=f"Mean {s.mean():.1f}", row=1, col=1)
     fig.add_vline(x=s.median(), line_dash="dot", line_color="#ef4444",
                   annotation_text=f"Median {s.median():.1f}", row=1, col=1)
-    fig.add_trace(go.Box(x=s, name=num_col, marker_color="#3b82d4",
-                         boxmean=True), row=1, col=2)
-    fig.update_layout(title=f"{num_col} Distribution", showlegend=False, height=400)
+    fig.add_trace(go.Box(x=s, name=num_col, marker_color="#3b82f6", boxmean=True), row=1, col=2)
+    fig.update_layout(title=f"{num_col} Distribution", showlegend=False, height=380, template="plotly_white")
     st.plotly_chart(fig, use_container_width=True)
 
-    # Compare medallist vs non
     st.subheader(f"{num_col}: Medallists vs Non-Medallists")
     fig2 = go.Figure()
     fig2.add_trace(go.Histogram(x=dff[dff["Medal_won"]==0][num_col].dropna(),
-                                name="No Medal", opacity=0.6,
-                                histnorm="probability density",
-                                marker_color="#3b82d4"))
+                                name="No Medal", opacity=0.6, histnorm="probability density",
+                                marker_color="#3b82f6"))
     fig2.add_trace(go.Histogram(x=dff[dff["Medal_won"]==1][num_col].dropna(),
-                                name="Medallist", opacity=0.7,
-                                histnorm="probability density",
+                                name="Medallist", opacity=0.75, histnorm="probability density",
                                 marker_color="#f97316"))
-    fig2.update_layout(barmode="overlay", title=f"{num_col}: Medallists vs Non-Medallists",
-                       height=380)
+    fig2.update_layout(barmode="overlay", height=360, template="plotly_white",
+                       title=f"{num_col}: Medallists vs Non-Medallists")
     st.plotly_chart(fig2, use_container_width=True)
 
-    # Outliers
     st.subheader("Outliers (IQR Rule)")
     q1,q3 = s.quantile(.25), s.quantile(.75)
     iqr = q3-q1
     outliers = dff[(dff[num_col]<q1-1.5*iqr)|(dff[num_col]>q3+1.5*iqr)][
         ["Name","Sex","Age","Height","Weight","Sport","Year",num_col]]
-    st.write(f"Found {len(outliers):,} IQR outliers")
-    st.dataframe(outliers.head(20), use_container_width=True)
+    st.caption(f"{len(outliers):,} IQR outliers")
+    st.dataframe(outliers.head(30), use_container_width=True)
 
-    # Categorical distributions
-    st.markdown("---")
-    st.subheader("Categorical Distributions")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
+    st.subheader("Categorical Distribution")
     cat_col = st.selectbox("Select categorical column",
                            ["Sex","Season","Medal_clean","Age_band","Sport"])
     vc = dff[cat_col].value_counts().reset_index()
-    vc.columns = [cat_col, "Count"]
+    vc.columns = [cat_col,"Count"]
     vc["Pct"] = (vc["Count"]/vc["Count"].sum()*100).round(1)
     if len(vc) > 15:
         top15 = vc.head(15).copy()
         other_n = vc.iloc[15:]["Count"].sum()
         top15 = pd.concat([top15, pd.DataFrame([{cat_col:"Other","Count":other_n,"Pct":round(other_n/vc["Count"].sum()*100,1)}])])
         vc = top15
-    fig3 = px.bar(vc, x=cat_col, y="Count", text="Pct",
-                  title=f"{cat_col} Distribution", color="Count",
-                  color_continuous_scale="Blues")
+    fig3 = px.bar(vc, x=cat_col, y="Count", text="Pct", title=f"{cat_col} Distribution",
+                  color="Count", color_continuous_scale="Blues", template="plotly_white")
     fig3.update_traces(texttemplate="%{text}%", textposition="outside")
+    fig3.update_layout(height=380)
     st.plotly_chart(fig3, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 4 — Statistics
+# PAGE — Statistics
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📐 Statistics":
-    st.title("📐 Statistics")
+    st.markdown('<div class="page-title">Statistics</div>', unsafe_allow_html=True)
     kpi_row(dff)
-    st.markdown("---")
 
-    # Group summary
     st.subheader("Group Summary by Sex")
-    grp = dff.groupby("Sex")[["Age","Height","Weight","BMI"]].agg(
-        ["mean","median","std","count"]).round(2)
+    grp = dff.groupby("Sex")[["Age","Height","Weight","BMI"]].agg(["mean","median","std","count"]).round(2)
     st.dataframe(grp, use_container_width=True)
 
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("95% Confidence Interval — Mean Age")
     s_age = dff["Age"].dropna()
     if len(s_age) > 1:
@@ -290,9 +456,9 @@ elif page == "📐 Statistics":
         c2.metric("95% CI Lower", f"{ci[0]:.3f}")
         c3.metric("95% CI Upper", f"{ci[1]:.3f}")
 
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("t-Test: Medallist vs Non-Medallist Height by Sport")
-    sport_sel = st.selectbox("Sport", sorted(dff["Sport"].unique()), index=0)
+    sport_sel = st.selectbox("Sport", sorted(dff["Sport"].unique()), index=0, key="ttest_sport")
     sub_sport = dff[(dff["Sport"]==sport_sel) & dff["Height"].notna()]
     m_h  = sub_sport[sub_sport["Medal_won"]==1]["Height"]
     nm_h = sub_sport[sub_sport["Medal_won"]==0]["Height"]
@@ -307,44 +473,46 @@ elif page == "📐 Statistics":
         verdict = "Significant difference" if p < 0.05 else "No significant difference"
         st.info(f"**{verdict}** (p {'<' if p<0.05 else '>='} 0.05)")
     else:
-        st.warning("Not enough medal rows for this sport.")
+        st.warning("Not enough medal rows for this sport with current filters.")
 
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Chi-Square: Sex vs Medal")
     ct = pd.crosstab(dff["Sex"], dff["Medal_won"])
-    chi2, p_chi, dof, _ = scipy_stats.chi2_contingency(ct)
-    n_tot = ct.values.sum()
-    cv = np.sqrt(chi2/(n_tot*(min(ct.shape)-1)))
-    c1,c2,c3 = st.columns(3)
-    c1.metric("chi²", f"{chi2:.1f}")
-    c2.metric("p-value", f"{p_chi:.2e}")
-    c3.metric("Cramer's V", f"{cv:.4f} (weak)")
-    st.dataframe(pd.crosstab(dff["Sex"], dff["Medal_won"], normalize="index").round(3)*100,
-                 use_container_width=True)
+    if ct.shape == (2,2):
+        chi2, p_chi, dof, _ = scipy_stats.chi2_contingency(ct)
+        n_tot = ct.values.sum()
+        cv = np.sqrt(chi2/(n_tot*(min(ct.shape)-1)))
+        c1,c2,c3 = st.columns(3)
+        c1.metric("chi²", f"{chi2:.1f}")
+        c2.metric("p-value", f"{p_chi:.2e}")
+        c3.metric("Cramer's V", f"{cv:.4f} (weak)")
+        st.dataframe(
+            pd.crosstab(dff["Sex"], dff["Medal_won"], normalize="index").round(3)*100,
+            use_container_width=True)
 
-    st.markdown("---")
-    st.subheader("Centre & Spread Table (all numeric columns)")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
+    st.subheader("Centre & Spread Table")
     st.dataframe(centre_spread, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 5 — Correlation
+# PAGE — Correlation
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🔗 Correlation":
-    st.title("🔗 Correlation")
+    st.markdown('<div class="page-title">Correlation</div>', unsafe_allow_html=True)
     kpi_row(dff)
-    st.markdown("---")
 
     num_cols = ["Age","Height","Weight","BMI","Year","Medal_won"]
     sub = dff[num_cols].dropna()
-    method = st.radio("Correlation method", ["pearson","spearman"], horizontal=True)
+    method = st.radio("Method", ["pearson","spearman"], horizontal=True)
     corr = sub.corr(method=method).round(3)
 
     fig = px.imshow(corr, text_auto=True, color_continuous_scale="RdBu_r",
                     zmin=-1, zmax=1,
-                    title=f"{method.capitalize()} Correlation Heatmap", aspect="auto")
+                    title=f"{method.capitalize()} Correlation Heatmap", aspect="auto",
+                    template="plotly_white")
+    fig.update_layout(height=440)
     st.plotly_chart(fig, use_container_width=True)
 
-    # Top pairs
     st.subheader("Top 10 Pairs by |r|")
     pairs = []
     cols = corr.columns.tolist()
@@ -355,66 +523,69 @@ elif page == "🔗 Correlation":
     pairs_df = pd.DataFrame(pairs).sort_values("|r|", ascending=False)
     st.dataframe(pairs_df.head(10).round(3), use_container_width=True)
 
-    # Scatter picker
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Scatter Plot")
     c1,c2,c3 = st.columns(3)
-    x_col = c1.selectbox("X axis", num_cols, index=1)
-    y_col = c2.selectbox("Y axis", num_cols, index=2)
+    x_col     = c1.selectbox("X axis", num_cols, index=1)
+    y_col     = c2.selectbox("Y axis", num_cols, index=2)
     color_col = c3.selectbox("Colour by", ["Sex","Season","Medal_clean"], index=0)
     sample_sc = dff[[x_col,y_col,color_col]].dropna().sample(min(3000,len(dff)), random_state=42)
     fig_sc = px.scatter(sample_sc, x=x_col, y=y_col, color=color_col,
                         opacity=0.4, trendline="ols",
-                        title=f"{x_col} vs {y_col} (sample n=3,000)")
+                        title=f"{x_col} vs {y_col}",
+                        template="plotly_white")
+    fig_sc.update_layout(height=420)
     st.plotly_chart(fig_sc, use_container_width=True)
 
-    # Height vs Weight per sport
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Height vs Weight by Sport")
     sports_sel = st.multiselect("Sports", sorted(dff["Sport"].unique()),
                                 default=["Athletics","Swimming","Gymnastics","Weightlifting"])
     sub_sp = dff[dff["Sport"].isin(sports_sel) & dff["Height"].notna() & dff["Weight"].notna()]
     fig_hw = px.scatter(sub_sp, x="Height", y="Weight", color="Sport",
                         opacity=0.4, facet_col="Sex", trendline="ols",
-                        title="Height vs Weight by Sport & Sex")
+                        title="Height vs Weight by Sport & Sex",
+                        template="plotly_white")
+    fig_hw.update_layout(height=440)
     st.plotly_chart(fig_hw, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 6 — Visualisation
+# PAGE — Visualisations
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "📊 Visualisation":
-    st.title("📊 Visualisation — Story Charts")
+elif page == "📊 Visualisations":
+    st.markdown('<div class="page-title">Visualisations</div>', unsafe_allow_html=True)
+    kpi_row(dff)
 
-    # Chart 1: Women's participation line
+    # 1 Women participation line
     st.subheader("Women's Participation Over Time (Summer Games)")
     summer_w = women[women["Season"]=="Summer"].copy()
     fig1 = go.Figure()
     fig1.add_trace(go.Scatter(x=summer_w["Year"], y=summer_w["Women_pct"],
                               mode="lines+markers", name="Women %",
                               line=dict(color="#f97316", width=3),
-                              marker=dict(size=6),
                               hovertemplate="Year: %{x}<br>Women: %{y}%"))
-    fig1.add_hline(y=50, line_dash="dash", line_color="grey",
+    fig1.add_hline(y=50, line_dash="dash", line_color="#9ca3af",
                    annotation_text="50% parity")
     fig1.update_layout(title="Women's Share of Summer Olympic Athletes (1896–2016)",
                        xaxis_title="Year", yaxis_title="% Female Athletes",
-                       height=380)
+                       height=380, template="plotly_white")
     st.plotly_chart(fig1, use_container_width=True)
 
-    # Chart 2: Physical trend
+    # 2 Physical trend
     st.subheader("Average Age, Height & Weight Trend (Summer Games)")
     summer_phys = phys_trend[phys_trend["Season"]=="Summer"]
     fig2 = make_subplots(rows=1, cols=3,
                          subplot_titles=["Mean Age","Mean Height (cm)","Mean Weight (kg)"])
-    for col, row, c in [("Mean_Age",1,1),("Mean_Height",1,2),("Mean_Weight",1,3)]:
+    for col, row, c_idx in [("Mean_Age",1,1),("Mean_Height",1,2),("Mean_Weight",1,3)]:
         fig2.add_trace(go.Scatter(x=summer_phys["Year"], y=summer_phys[col],
                                   mode="lines+markers",
-                                  line=dict(color="#3b82d4", width=2)), row=row, col=c)
+                                  line=dict(color="#3b82f6", width=2)), row=row, col=c_idx)
     fig2.update_layout(height=360, showlegend=False,
-                       title="Physical Attributes of Summer Athletes Over Time")
+                       title="Physical Attributes of Summer Athletes Over Time",
+                       template="plotly_white")
     st.plotly_chart(fig2, use_container_width=True)
 
-    # Chart 3: Medal leaderboard bar
+    # 3 Medal leaderboard
     st.subheader("Top 20 Countries — All-Time Medal Count")
     top20 = leaderboard.head(20)
     fig3 = go.Figure()
@@ -422,55 +593,56 @@ elif page == "📊 Visualisation":
         fig3.add_trace(go.Bar(name=medal, x=top20["region"], y=top20[medal],
                               marker_color=color))
     fig3.update_layout(barmode="stack", title="Top 20 Countries — All-Time Medals",
-                       xaxis_tickangle=-40, height=440)
+                       xaxis_tickangle=-40, height=440, template="plotly_white")
     st.plotly_chart(fig3, use_container_width=True)
 
-    # Chart 4: India medals bar
+    # 4 India medals bar
     st.subheader("India — Medals by Sport")
-    india_sport = (india.groupby(["Sport","Medal_clean"])
-                   .size().reset_index(name="Count"))
+    india_sport = india.groupby(["Sport","Medal_clean"]).size().reset_index(name="Count")
     fig4 = px.bar(india_sport, x="Sport", y="Count", color="Medal_clean",
                   color_discrete_map=MEDALS_COLORS, barmode="stack",
                   title="India's Olympic Medals by Sport",
-                  category_orders={"Medal_clean":["Gold","Silver","Bronze"]})
+                  category_orders={"Medal_clean":["Gold","Silver","Bronze"]},
+                  template="plotly_white")
     fig4.update_layout(xaxis_tickangle=-40, height=420)
     st.plotly_chart(fig4, use_container_width=True)
 
-    # Chart 5: India medals per Games (line)
+    # 5 India trend
     st.subheader("India — Medal Trend by Games")
     india_yr = india.groupby("Year")["Medal_won"].sum().reset_index(name="Medals")
     fig5 = px.line(india_yr, x="Year", y="Medals", markers=True,
                    title="India's Total Medals per Games",
-                   color_discrete_sequence=["#22c55e"])
+                   color_discrete_sequence=["#22c55e"], template="plotly_white")
     fig5.update_layout(height=350)
     st.plotly_chart(fig5, use_container_width=True)
 
-    # Chart 6: BMI per sport (interactive)
-    st.subheader("BMI by Sport (sorted)")
+    # 6 BMI per sport
+    st.subheader("BMI by Sport")
     fig6 = px.bar(bmi_sport.sort_values("Median_BMI", ascending=False).head(30),
                   x="Sport", y="Median_BMI", color="Median_BMI",
                   color_continuous_scale="RdYlGn_r",
-                  title="Median BMI by Sport (Top 30)")
+                  title="Median BMI by Sport (Top 30)",
+                  template="plotly_white")
     fig6.update_layout(xaxis_tickangle=-50, height=440)
     st.plotly_chart(fig6, use_container_width=True)
 
-    # Chart 7: Medals over time for selected country (faceted)
-    st.subheader("Medal Trend by Country & Season (Small Multiples)")
+    # 7 Medal trend by country
+    st.subheader("Medal Trend by Country & Season")
     _country_opts = sorted(leaderboard["region"].head(20).tolist())
     _defaults = [c for c in ["USA","Russia","China","UK"] if c in _country_opts]
     sel_countries = st.multiselect("Countries", _country_opts, default=_defaults)
-    sel_seas_viz = st.radio("Season", ["Summer","Winter","Both"], horizontal=True)
+    sel_seas_viz = st.radio("Season ", ["Summer","Winter","Both"], horizontal=True)
     sub_trend = medals_cy[medals_cy["region"].isin(sel_countries)]
     if sel_seas_viz != "Both":
         sub_trend = sub_trend[sub_trend["Season"]==sel_seas_viz]
     fig7 = px.line(sub_trend, x="Year", y="Total", color="region",
                    facet_col="Season" if sel_seas_viz=="Both" else None,
                    markers=True, title="Medal Trend by Country",
-                   labels={"Total":"Total Medals"})
+                   labels={"Total":"Total Medals"}, template="plotly_white")
     fig7.update_layout(height=420)
     st.plotly_chart(fig7, use_container_width=True)
 
-    # Chart 8: Height vs Weight scatter (interactive, faceted by Sex)
+    # 8 Height vs Weight scatter
     st.subheader("Height vs Weight — Interactive Scatter")
     sports_sc = st.multiselect("Filter sports",
                                sorted(dff["Sport"].unique()),
@@ -479,80 +651,73 @@ elif page == "📊 Visualisation":
     fig8 = px.scatter(sub8, x="Height", y="Weight", color="Sport",
                       facet_col="Sex", opacity=0.5,
                       hover_data=["Name","Age","Medal_clean"],
-                      title="Height vs Weight by Sport")
+                      title="Height vs Weight by Sport",
+                      template="plotly_white")
     fig8.update_layout(height=460)
     st.plotly_chart(fig8, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 7 — Insights
+# PAGE — Insights
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "💡 Insights":
-    st.title("💡 Insights & Conclusion")
+    st.markdown('<div class="page-title">Insights & Conclusion</div>', unsafe_allow_html=True)
+    kpi_row(dff)
 
     for ins in insights_data["insights"]:
         with st.expander(f"#{ins['rank']}  {ins['title']}  —  {ins['number']}", expanded=True):
             st.markdown(f"**Detail:** {ins['detail']}")
             st.success(f"**So what?** {ins['so_what']}")
 
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Answer to Project Question")
     st.info(insights_data["conclusion"]["answer_to_project_question"])
-
     st.subheader("Most Important Factor")
     st.warning(insights_data["conclusion"]["single_most_important_factor"])
-
     st.subheader("Recommendations")
     for r in insights_data["conclusion"]["recommendations"]:
         st.markdown(f"- {r}")
-
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Limitations")
     for l in insights_data["limitations"]:
         st.markdown(f"- {l}")
-
     st.subheader("Next Steps")
     for n in insights_data["next_steps"]:
         st.markdown(f"- {n}")
-
-    st.markdown("---")
+    st.markdown('<hr class="section-divider">', unsafe_allow_html=True)
     st.subheader("Plain-English Conclusion")
     st.markdown(insights_data["conclusion"]["plain_english"])
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 8 — Country
+# PAGE — Country
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🌍 Country":
-    st.title("🌍 Country Explorer")
+    st.markdown('<div class="page-title">Country Explorer</div>', unsafe_allow_html=True)
 
-    country = st.selectbox("Select Country",
-                           sorted(leaderboard["region"].tolist()), index=0)
-    sub_c = dff[dff["region"]==country]
+    country = st.selectbox("Select Country", sorted(leaderboard["region"].tolist()), index=0)
+    sub_c   = dff[dff["region"]==country]
     sub_c_m = sub_c[sub_c["Medal_won"]==1].drop_duplicates(subset=["ID","Event","Year"])
 
     c1,c2,c3,c4 = st.columns(4)
-    c1.metric("Total Entries",  f"{len(sub_c):,}")
-    c2.metric("Unique Athletes",f"{sub_c['ID'].nunique():,}")
-    c3.metric("Total Medals",   f"{len(sub_c_m):,}")
-    if len(sub_c_m)>0:
-        c4.metric("Medal Rate",
-                  f"{len(sub_c_m)/len(sub_c)*100:.1f}%")
+    c1.metric("Total Entries",   f"{len(sub_c):,}")
+    c2.metric("Unique Athletes", f"{sub_c['ID'].nunique():,}")
+    c3.metric("Total Medals",    f"{len(sub_c_m):,}")
+    if len(sub_c) > 0:
+        c4.metric("Medal Rate",  f"{len(sub_c_m)/max(len(sub_c),1)*100:.1f}%")
 
     if len(sub_c_m) > 0:
-        # Medals by sport
         sport_m = sub_c_m.groupby(["Sport","Medal_clean"]).size().reset_index(name="Count")
         fig_c1 = px.bar(sport_m, x="Sport", y="Count", color="Medal_clean",
                         color_discrete_map=MEDALS_COLORS, barmode="stack",
-                        title=f"{country} — Medals by Sport")
+                        title=f"{country} — Medals by Sport", template="plotly_white")
         fig_c1.update_layout(xaxis_tickangle=-40, height=420)
         st.plotly_chart(fig_c1, use_container_width=True)
 
-        # Medal trend over years
         yr_m = sub_c_m.groupby("Year")["Medal_won"].sum().reset_index(name="Medals")
         fig_c2 = px.line(yr_m, x="Year", y="Medals", markers=True,
-                         title=f"{country} — Medals per Games")
+                         title=f"{country} — Medals per Games", template="plotly_white")
         st.plotly_chart(fig_c2, use_container_width=True)
 
-        st.subheader("Top Athletes by Medal Count")
+        st.subheader("Top Athletes")
         top_ath = (sub_c_m.groupby("Name")["Medal_won"].sum()
                    .reset_index().sort_values("Medal_won", ascending=False).head(10))
         st.dataframe(top_ath, use_container_width=True)
@@ -560,43 +725,41 @@ elif page == "🌍 Country":
         st.info("No medals found for this country with current filters.")
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 9 — Sport Explorer
+# PAGE — Sport Explorer
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🏅 Sport Explorer":
-    st.title("🏅 Sport Explorer")
+    st.markdown('<div class="page-title">Sport Explorer</div>', unsafe_allow_html=True)
 
     sport = st.selectbox("Select Sport", sorted(dff["Sport"].unique()))
     sub_s = dff[dff["Sport"]==sport]
 
     c1,c2,c3,c4 = st.columns(4)
-    c1.metric("Entries",   f"{len(sub_s):,}")
-    c2.metric("Athletes",  f"{sub_s['ID'].nunique():,}")
-    c3.metric("Countries", f"{sub_s['NOC'].nunique():,}")
-    c4.metric("Events",    f"{sub_s['Event'].nunique():,}")
+    c1.metric("Entries",    f"{len(sub_s):,}")
+    c2.metric("Athletes",   f"{sub_s['ID'].nunique():,}")
+    c3.metric("Countries",  f"{sub_s['NOC'].nunique():,}")
+    c4.metric("Events",     f"{sub_s['Event'].nunique():,}")
 
-    # Physique
     st.subheader("Physique by Sex")
     st.dataframe(sub_s.groupby("Sex")[["Age","Height","Weight","BMI"]].describe().T.round(2),
                  use_container_width=True)
 
-    # Height vs Weight scatter
     sub_hw = sub_s.dropna(subset=["Height","Weight"])
     fig_s = px.scatter(sub_hw, x="Height", y="Weight", color="Sex",
                        opacity=0.5, trendline="ols",
                        hover_data=["Name","Age","Medal_clean"],
                        title=f"{sport} — Height vs Weight",
-                       color_discrete_map={"M":"#3b82d4","F":"#f97316"})
+                       color_discrete_map={"M":"#3b82f6","F":"#f97316"},
+                       template="plotly_white")
     st.plotly_chart(fig_s, use_container_width=True)
 
-    # Participation over time
     yr_s = sub_s.drop_duplicates(subset=["ID","Year"]).groupby(["Year","Sex"]).size().reset_index(name="Athletes")
-    fig_st = px.line(yr_s, x="Year", y="Athletes", color="Sex",
-                     markers=True, title=f"{sport} — Athletes per Games",
-                     color_discrete_map={"M":"#3b82d4","F":"#f97316"})
+    fig_st = px.line(yr_s, x="Year", y="Athletes", color="Sex", markers=True,
+                     title=f"{sport} — Athletes per Games",
+                     color_discrete_map={"M":"#3b82f6","F":"#f97316"},
+                     template="plotly_white")
     st.plotly_chart(fig_st, use_container_width=True)
 
-    # Top countries in this sport
-    st.subheader("Top Countries by Medals in this Sport")
+    st.subheader("Top Countries by Medals")
     sport_country = (sub_s[sub_s["Medal_won"]==1]
                      .drop_duplicates(subset=["ID","Event","Year"])
                      .groupby("region")["Medal_won"].sum()
@@ -604,37 +767,38 @@ elif page == "🏅 Sport Explorer":
     fig_sc2 = px.bar(sport_country, x="region", y="Medal_won",
                      title=f"Top Countries — {sport} Medals",
                      labels={"Medal_won":"Medals"},
-                     color="Medal_won", color_continuous_scale="Blues")
+                     color="Medal_won", color_continuous_scale="Blues",
+                     template="plotly_white")
     st.plotly_chart(fig_sc2, use_container_width=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PAGE 10 — Athlete Search
+# PAGE — Athlete Search
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🔍 Athlete Search":
-    st.title("🔍 Athlete Search")
+    st.markdown('<div class="page-title">Athlete Search</div>', unsafe_allow_html=True)
 
-    name_query = st.text_input("Search athlete name (case-insensitive)")
+    name_query = st.text_input("🔍 Search athlete name", placeholder="e.g. Phelps, Bindra, Saina")
     if name_query:
         results = df[df["Name"].str.contains(name_query, case=False, na=False)]
-        st.write(f"Found **{results['ID'].nunique():,}** athletes matching '{name_query}'")
-        st.dataframe(results[["ID","Name","Sex","Age","Height","Weight","Team",
-                               "Year","Season","Sport","Event","Medal_clean","region"]],
-                     use_container_width=True)
+        st.caption(f"Found **{results['ID'].nunique():,}** athletes matching '{name_query}'")
+        st.dataframe(
+            results[["ID","Name","Sex","Age","Height","Weight","Team",
+                      "Year","Season","Sport","Event","Medal_clean","region"]],
+            use_container_width=True, height=360)
         if len(results) > 0:
-            athlete_name = st.selectbox("Select athlete for details",
-                                        results["Name"].unique())
+            athlete_name = st.selectbox("Select athlete for details", results["Name"].unique())
             athlete_rows = df[df["Name"]==athlete_name]
             st.subheader(f"Career: {athlete_name}")
             c1,c2,c3,c4 = st.columns(4)
             c1.metric("Country", athlete_rows["region"].iloc[0])
             c2.metric("Sex",     athlete_rows["Sex"].iloc[0])
             c3.metric("Games",   athlete_rows["Year"].nunique())
-            c4.metric("Medals",  athlete_rows["Medal_won"].sum())
-            st.dataframe(athlete_rows[["Year","City","Sport","Event","Medal_clean","Age","Height","Weight"]].sort_values("Year"),
-                         use_container_width=True)
+            c4.metric("Medals",  int(athlete_rows["Medal_won"].sum()))
+            st.dataframe(
+                athlete_rows[["Year","City","Sport","Event","Medal_clean","Age","Height","Weight"]]
+                .sort_values("Year"),
+                use_container_width=True)
     else:
-        st.info("Type an athlete name above to search, e.g. 'Phelps', 'Bindra', 'Neeraj'")
-
-# ── Footer ───────────────────────────────────────────────────────────────────
-st.sidebar.markdown("---")
-st.sidebar.caption("120 Years of Olympic History  |  Source: Kaggle  |  Built with IBM Bob")
+        st.markdown(
+            '<div class="info-banner">ℹ️ Type an athlete name above — e.g. <b>Phelps</b>, <b>Bindra</b>, <b>Usain Bolt</b></div>',
+            unsafe_allow_html=True)
