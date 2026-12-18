@@ -10,6 +10,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from scipy import stats as scipy_stats
+import base64
 import os, json, warnings
 warnings.filterwarnings("ignore")
 
@@ -21,63 +22,31 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Theme state ───────────────────────────────────────────────────────────────
-if "dark_mode" not in st.session_state:
-    st.session_state.dark_mode = False
-
-# ── Theme variables ───────────────────────────────────────────────────────────
-if st.session_state.dark_mode:
-    BG         = "#0f172a"
-    BG2        = "#1e293b"
-    SIDEBAR    = "#1e293b"
-    BORDER     = "#334155"
-    TEXT       = "#f1f5f9"
-    TEXT_MUT   = "#94a3b8"
-    ACCENT     = "#38bdf8"
-    KPI_NUM    = "#38bdf8"
-    TITLE_COL  = "#e2e8f0"
-    BANNER_BG  = "#1e3a5f"
-    BANNER_BR  = "#2563eb"
-    BANNER_TX  = "#93c5fd"
-    DIV_COLOR  = "#334155"
-    TORCH_BG   = "rgba(15,23,42,.92)"
-    TORCH_BR   = "#334155"
-    TORCH_TX   = "#e2e8f0"
-    BTN_BG     = "#38bdf8"
-    BTN_TX     = "#0f172a"
-    PLOT_TPL   = "plotly_dark"
-    # alert colours — dark mode
-    INFO_BG    = "#1e3a5f";  INFO_TX   = "#93c5fd"
-    SUCCESS_BG = "#14532d";  SUCCESS_TX= "#86efac"
-    WARN_BG    = "#451a03";  WARN_TX   = "#fde68a"
-    ERR_BG     = "#450a0a";  ERR_TX    = "#fca5a5"
-    INPUT_BG   = "#1e293b"
-else:
-    BG         = "#f8f9fb"
-    BG2        = "#ffffff"
-    SIDEBAR    = "#ffffff"
-    BORDER     = "#e5e7eb"
-    TEXT       = "#1f2328"
-    TEXT_MUT   = "#6b7280"
-    ACCENT     = "#3b82f6"
-    KPI_NUM    = "#1e3a5f"
-    TITLE_COL  = "#1e3a5f"
-    BANNER_BG  = "#eff6ff"
-    BANNER_BR  = "#bfdbfe"
-    BANNER_TX  = "#1d4ed8"
-    DIV_COLOR  = "#e5e7eb"
-    TORCH_BG   = "rgba(255,255,255,.92)"
-    TORCH_BR   = "#e5e7eb"
-    TORCH_TX   = "#1e3a5f"
-    BTN_BG     = "#1e3a5f"
-    BTN_TX     = "#ffffff"
-    PLOT_TPL   = "plotly_white"
-    # alert colours — light mode
-    INFO_BG    = "#eff6ff";  INFO_TX   = "#1d4ed8"
-    SUCCESS_BG = "#f0fdf4";  SUCCESS_TX= "#15803d"
-    WARN_BG    = "#fffbeb";  WARN_TX   = "#92400e"
-    ERR_BG     = "#fef2f2";  ERR_TX    = "#b91c1c"
-    INPUT_BG   = "#ffffff"
+# ── Sports theme ──────────────────────────────────────────────────────────────
+BG = "#eaf5fa"
+BG2 = "#ffffff"
+SIDEBAR = "#f4f7fb"
+SIDEBAR_TEXT = "#172b43"
+SIDEBAR_MUTED = "#738397"
+BORDER = "#d5e5ee"
+TEXT = "#17314a"
+TEXT_MUT = "#627b8c"
+ACCENT = "#1684a5"
+GOLD = "#e4b64d"
+KPI_NUM = "#102a43"
+TITLE_COL = "#102a43"
+BANNER_BG = "#e3f3f9"
+BANNER_BR = "#b8dce9"
+BANNER_TX = "#24536a"
+DIV_COLOR = "#d5e5ee"
+BTN_BG = "#145f7a"
+BTN_TX = "#ffffff"
+PLOT_TPL = "plotly_white"
+INFO_BG = "#eaf5fb"; INFO_TX = "#24536a"
+SUCCESS_BG = "#edf8f0"; SUCCESS_TX = "#23623a"
+WARN_BG = "#fff7e2"; WARN_TX = "#765411"
+ERR_BG = "#fff0ef"; ERR_TX = "#8b2f2c"
+INPUT_BG = "#ffffff"
 
 # ── Global CSS (theme-aware) ──────────────────────────────────────────────────
 st.markdown(f"""
@@ -86,6 +55,13 @@ st.markdown(f"""
 /* ══════════════════════════════════════════════
    BASE — backgrounds
 ══════════════════════════════════════════════ */
+.stApp {{
+    --primary-color:{ACCENT};
+    --dashboard-header-height:140px;
+    color-scheme:light;
+    background:{BG} !important;
+    color:{TEXT} !important;
+}}
 html, body {{ background:{BG} !important; }}
 
 /* Main content area only — NOT the top header bar */
@@ -95,14 +71,50 @@ html, body {{ background:{BG} !important; }}
     background:{BG} !important;
     color:{TEXT} !important;
     font-family: -apple-system,"Segoe UI",system-ui,sans-serif;
+    max-width: 1500px;
+}}
+[data-testid="stMainBlockContainer"] {{
+    padding-top:calc(var(--dashboard-header-height) - 16px) !important;
 }}
 
 /* Top header bar — keep it neutral so its own icons stay visible */
 [data-testid="stHeader"],
-[data-testid="stToolbar"],
 header[data-testid="stHeader"] {{
-    background:{BG} !important;
-    border-bottom: 1px solid {BORDER} !important;
+    position:fixed !important;
+    top:12px !important;
+    left:24px !important;
+    right:24px !important;
+    width:auto !important;
+    height:124px !important;
+    z-index:1000 !important;
+    box-sizing:border-box;
+    background:linear-gradient(110deg, #ffffff 0%, #f4f8fc 100%) !important;
+    border:1px solid #d8e2ec !important;
+    border-radius:16px !important;
+    box-shadow:0 10px 24px rgba(16,42,67,.12) !important;
+}}
+[data-testid="stHeader"]::before {{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:6px;
+    border-radius:16px 16px 0 0;
+    background:linear-gradient(90deg, #0789c8 0 20%, #f6b93b 20% 40%, #101820 40% 60%, #078d59 60% 80%, #e63754 80% 100%);
+    pointer-events:none;
+}}
+[data-testid="stToolbar"] {{
+    position:absolute !important;
+    top:0 !important;
+    left:0 !important;
+    right:0 !important;
+    width:auto !important;
+    background:transparent !important;
+    height:56px !important;
+}}
+[data-testid="stThemeSwitcher"] {{
+    display:none !important;
 }}
 /* Header icons / buttons — always visible */
 [data-testid="stHeader"] button,
@@ -112,31 +124,84 @@ header[data-testid="stHeader"] {{
     color:{TEXT} !important;
     fill:{TEXT} !important;
 }}
+.app-header-brand {{
+    position:fixed;
+    top:42px;
+    left:42px;
+    right:260px;
+    z-index:1001;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    height:72px;
+    pointer-events:none;
+}}
+.app-header-brand img {{
+    display:block;
+    width:112px;
+    height:68px;
+    flex:0 0 auto;
+    object-fit:contain;
+}}
+.app-header-copy {{
+    min-width:0;
+}}
+.app-header-title {{
+    overflow:hidden;
+    color:{TITLE_COL} !important;
+    font-size:clamp(21px, 2.4vw, 28px);
+    font-weight:800;
+    letter-spacing:-.6px;
+    line-height:1.2;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}}
+.app-header-subtitle {{
+    margin-top:5px;
+    overflow:hidden;
+    color:{TEXT_MUT} !important;
+    font-size:15px;
+    line-height:1.35;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}}
+.app-header-period {{
+    position:fixed;
+    top:78px;
+    right:48px;
+    z-index:1001;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 14px;
+    border-radius:999px;
+    background:#111827;
+    color:#ffffff !important;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.2px;
+    white-space:nowrap;
+    pointer-events:none;
+}}
+.app-header-period svg {{
+    width:16px;
+    height:16px;
+    flex:0 0 auto;
+}}
 
 /* Sidebar */
 [data-testid="stSidebar"],
 [data-testid="stSidebar"] > div:first-child {{
     background:{SIDEBAR} !important;
+    color:{SIDEBAR_TEXT} !important;
     border-right: 1px solid {BORDER} !important;
 }}
-
-/* ══════════════════════════════════════════════
-   GLOBAL TEXT — main content only (NOT header toolbar)
-══════════════════════════════════════════════ */
-[data-testid="stMainBlockContainer"] h1,
-[data-testid="stMainBlockContainer"] h2,
-[data-testid="stMainBlockContainer"] h3,
-[data-testid="stMainBlockContainer"] h4,
-[data-testid="stMainBlockContainer"] h5,
-[data-testid="stMainBlockContainer"] p,
-[data-testid="stMainBlockContainer"] li,
-[data-testid="stMainBlockContainer"] span:not(.torch-flame):not(.torch-label),
-[data-testid="stMainBlockContainer"] label,
-[data-testid="stMainBlockContainer"] .stMarkdown,
-[data-testid="stMainBlockContainer"] .stMarkdown *,
-[data-testid="stMainBlockContainer"] [data-testid="stText"],
-[data-testid="stMainBlockContainer"] [data-testid="stCaptionContainer"] {{
-    color:{TEXT} !important;
+[data-testid="stSidebar"] {{
+    top:var(--dashboard-header-height) !important;
+    height:calc(100vh - var(--dashboard-header-height)) !important;
+}}
+[data-testid="stSidebarUserContent"] {{
+    transform:translateY(-60px);
 }}
 
 /* Sidebar text — only direct content elements, not all divs */
@@ -151,7 +216,7 @@ header[data-testid="stHeader"] {{
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"],
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
 [data-testid="stSidebar"] small {{
-    color:{TEXT} !important;
+    color:{SIDEBAR_TEXT} !important;
     font-size:13.5px;
 }}
 
@@ -163,6 +228,7 @@ header[data-testid="stHeader"] {{
     background:{BG2} !important;
     color:{TEXT} !important;
     border-color:{BORDER} !important;
+    border-radius:10px !important;
 }}
 /* Selectbox dropdown option text */
 [data-testid="stSelectbox"] span,
@@ -203,6 +269,18 @@ header[data-testid="stHeader"] {{
 [data-testid="stSlider"] [data-testid="stTickBarMin"],
 [data-testid="stSlider"] [data-testid="stTickBarMax"] {{
     color:{TEXT} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSliderThumbValue"] {{
+    padding:3px 8px !important;
+    border-radius:8px !important;
+    background:#e2f1fb !important;
+    color:{ACCENT} !important;
+    font-weight:700 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {{
+    background:#ffffff !important;
+    border:2px solid {ACCENT} !important;
+    box-shadow:0 1px 5px rgba(13,116,172,.2) !important;
 }}
 
 /* ══════════════════════════════════════════════
@@ -249,28 +327,295 @@ button[kind="primary"]:hover,
     color:{BTN_TX} !important;
 }}
 
-/* ── Theme toggle (small emoji btn in sidebar top-right column) ── */
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button {{
-    background:{BG2} !important;
+/* Project details card in the sidebar */
+[data-testid="stSidebar"] [data-testid="stExpander"] {{
+    background:linear-gradient(145deg, rgba(255,255,255,.92), rgba(255,255,255,.68)) !important;
+    border:1px solid rgba(20,83,111,.16) !important;
+    border-radius:14px !important;
+    box-shadow:0 8px 20px rgba(16,71,96,.08);
+    overflow:hidden;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {{
+    padding:13px 14px !important;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary > span {{
+    display:flex !important;
+    width:100%;
+    align-items:center;
+    justify-content:space-between;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary > span > span:first-child {{
+    order:2;
+    margin-left:auto;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary > span > div {{
+    order:1;
+    flex:1;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+[data-testid="stSidebar"] [data-testid="stExpander"] summary p,
+[data-testid="stSidebar"] [data-testid="stExpander"] summary span,
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"] p {{
+    color:{SIDEBAR_TEXT} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary p {{
+    font-size:12px !important;
+    font-weight:800 !important;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] details[open] summary {{
+    padding:7px 12px 0 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] details[open] summary > span > div {{
+    position:absolute !important;
+    width:1px !important;
+    height:1px !important;
+    margin:-1px !important;
+    padding:0 !important;
+    overflow:hidden !important;
+    clip:rect(0,0,0,0) !important;
+    white-space:nowrap !important;
+    border:0 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {{
+    background:rgba(255,255,255,.55) !important;
+}}
+.student-profile {{
+    padding:4px 2px 2px;
+}}
+.student-profile-header {{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-bottom:13px;
+}}
+.student-profile-avatar {{
+    display:flex;
+    width:48px;
+    height:48px;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #bfdbfe;
+    border-radius:50%;
+    background:linear-gradient(145deg,#e7f4ff,#f0f8ff);
+    color:#1684a5 !important;
+    font-size:16px !important;
+    font-weight:800;
+}}
+.student-profile-name {{
+    color:{TITLE_COL} !important;
+    font-size:16px !important;
+    font-weight:800;
+    line-height:1.25;
+}}
+.student-profile-program {{
+    margin-top:4px;
+    color:{SIDEBAR_MUTED} !important;
+    font-size:12px !important;
+    font-weight:600;
+}}
+.student-profile-divider {{
+    border-top:1px solid #e2e8f0;
+}}
+.student-profile-fields {{
+    display:grid;
+    gap:9px;
+    margin-top:13px;
+}}
+.student-profile-field {{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+}}
+.student-profile-label {{
+    color:{SIDEBAR_MUTED} !important;
+    font-size:11px !important;
+    line-height:1.35;
+}}
+.student-profile-value {{
+    color:{SIDEBAR_TEXT} !important;
+    font-size:12px !important;
+    font-weight:700;
+    line-height:1.35;
+    text-align:right;
+}}
+.project-details {{
+    padding:4px 2px 2px;
+}}
+.project-details-brand {{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+}}
+.project-details-brand img {{
+    display:block;
+    width:48px;
+    height:28px;
+    object-fit:contain;
+}}
+.project-details-badge {{
+    display:inline-flex;
+    align-items:center;
+    min-height:32px;
+    padding:0 13px;
+    border-radius:999px;
+    background:#edf6ff;
+    color:#1684a5 !important;
+    font-size:15px !important;
+    font-weight:800;
+}}
+.project-details-title {{
+    padding-bottom:13px;
+    border-bottom:1px solid #e2e8f0;
+    color:{TITLE_COL} !important;
+    font-size:19px !important;
+    font-weight:800;
+    line-height:1.28;
+}}
+.project-details-description {{
+    margin:15px 0 16px;
+    color:#536273 !important;
+    font-size:13px !important;
+    line-height:1.55;
+}}
+.project-details-meta {{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    margin-bottom:14px;
+}}
+.project-details-pill {{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:6px 7px;
+    border-radius:999px;
+    background:#f1f5f9;
+    color:#334155 !important;
+    font-size:10px !important;
+    font-weight:600;
+    line-height:1.2;
+    white-space:nowrap;
+}}
+.project-details-pill svg,
+.project-details-link svg {{
+    width:15px;
+    height:15px;
+    flex:0 0 auto;
+    fill:none;
+    stroke:currentColor;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-width:2;
+}}
+.project-details-link {{
+    display:flex;
+    min-height:48px;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    box-sizing:border-box;
+    padding:10px 12px;
+    border:1.5px solid #1684a5;
+    border-radius:10px;
+    background:linear-gradient(100deg,#f1f8ff,#eaf5ff);
+    color:#1684a5 !important;
+    font-size:14px !important;
+    font-weight:700;
+    text-align:center;
+    text-decoration:none !important;
+    transition:background .15s ease,box-shadow .15s ease,transform .15s ease;
+}}
+.project-details-link:hover {{
+    background:#e2f1fb;
+    box-shadow:0 3px 9px rgba(22,132,165,.16);
+    transform:translateY(-1px);
+}}
+[data-testid="stSidebar"] [data-testid="stImage"] {{
+    margin-bottom:0 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stImage"] img {{
+    display:block; width:100% !important; height:auto !important;
+    border:0 !important; border-radius:0 !important;
+    box-shadow:none !important; background:transparent !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSelectbox"] *,
+[data-testid="stSidebar"] [data-testid="stTextInput"] input,
+[data-testid="stSidebar"] [data-testid="stMultiSelect"] * {{
     color:{TEXT} !important;
-    border:1px solid {BORDER} !important;
-    border-radius:8px !important;
-    font-size:18px !important;
+}}
+.st-key-season [data-testid="stButtonGroup"],
+.st-key-sex [data-testid="stButtonGroup"] {{
+    width:100% !important;
+}}
+.st-key-season [data-testid="stButtonGroup"] [role="radiogroup"],
+.st-key-sex [data-testid="stButtonGroup"] [role="radiogroup"] {{
+    display:flex !important;
+    width:100% !important;
+    gap:0 !important;
     padding:4px !important;
-    min-height:36px !important;
-    transition:background .18s, transform .12s;
+    border:1px solid #cbd5e1 !important;
+    border-radius:12px !important;
+    background:#edf2f7 !important;
+    box-sizing:border-box;
 }}
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover {{
-    background:{ACCENT} !important;
-    color:#fff !important;
+.st-key-season [data-testid="stButtonGroup"] button[role="radio"],
+.st-key-sex [data-testid="stButtonGroup"] button[role="radio"] {{
+    flex:1 1 0 !important;
+    min-width:0 !important;
+    min-height:38px !important;
+    padding:4px 2px !important;
+    justify-content:center !important;
+    border:1px solid transparent !important;
+    border-radius:9px !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:{TEXT_MUT} !important;
+    font-weight:600 !important;
+}}
+.st-key-season [data-testid="stButtonGroup"] button[role="radio"][aria-checked="true"],
+.st-key-sex [data-testid="stButtonGroup"] button[role="radio"][aria-checked="true"] {{
     border-color:{ACCENT} !important;
-    transform:scale(1.1);
+    background:{ACCENT} !important;
+    color:#ffffff !important;
+    box-shadow:0 2px 6px rgba(13,116,172,.2) !important;
 }}
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button * {{
-    color:{TEXT} !important;
+.st-key-season [data-testid="stButtonGroup"] button[role="radio"][aria-checked="true"] *,
+.st-key-sex [data-testid="stButtonGroup"] button[role="radio"][aria-checked="true"] * {{
+    color:#ffffff !important;
 }}
-div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover * {{
-    color:#fff !important;
+.st-key-season [data-testid="stButtonGroup"] button[role="radio"] p,
+.st-key-sex [data-testid="stButtonGroup"] button[role="radio"] p {{
+    margin:0 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-rac][style*="left:"] {{
+    width:20px !important;
+    height:20px !important;
+    border:2px solid {ACCENT} !important;
+    border-radius:50% !important;
+    background:#ffffff !important;
+    box-shadow:0 1px 5px rgba(13,116,172,.2) !important;
+}}
+[data-testid="stSidebar"] [data-testid="stSlider"] [role="group"] > div[data-rac][data-orientation="horizontal"] > div:first-child {{
+    filter:hue-rotate(206deg);
+}}
+.st-key-reset_filters button {{
+    padding:0 !important;
+    border:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:{ACCENT} !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+}}
+.st-key-reset_filters button:hover {{
+    background:transparent !important;
+    color:#0d6fa0 !important;
+    box-shadow:none !important;
 }}
 
 /* ══════════════════════════════════════════════
@@ -284,8 +629,10 @@ div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover *
    TABLES / DATAFRAMES
 ══════════════════════════════════════════════ */
 [data-testid="stDataFrame"] {{
-    border-radius:8px !important;
+    border-radius:12px !important;
     background:{BG2} !important;
+    border:1px solid {BORDER} !important;
+    box-shadow:0 3px 12px rgba(16,42,67,.05);
 }}
 [data-testid="stDataFrame"] th,
 [data-testid="stDataFrame"] td {{
@@ -315,7 +662,7 @@ div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover *
 [data-testid="stExpander"] {{
     background:{BG2} !important;
     border:1px solid {BORDER} !important;
-    border-radius:8px;
+    border-radius:12px;
 }}
 [data-testid="stExpander"] summary,
 [data-testid="stExpander"] summary p,
@@ -328,7 +675,7 @@ div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover *
 }}
 
 /* ══════════════════════════════════════════════
-   RADIO (Explore nav)
+   SIDEBAR NAVIGATION
 ══════════════════════════════════════════════ */
 [data-testid="stRadio"] label,
 [data-testid="stRadio"] span {{
@@ -336,6 +683,72 @@ div[data-testid="stSidebar"] div[data-testid="column"]:last-child button:hover *
 }}
 [data-testid="stRadio"] > div > label[data-baseweb="radio"] > div:first-child {{
     border-color:{ACCENT} !important;
+}}
+.explore-nav-heading {{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:6px 0 18px;
+    color:{TITLE_COL} !important;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:1px;
+}}
+.explore-nav-heading img {{
+    display:block;
+    width:34px;
+    height:22px;
+    object-fit:contain;
+}}
+.nav-section-title {{
+    margin:20px 0 10px;
+    color:{SIDEBAR_MUTED} !important;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button {{
+    display:flex !important;
+    width:100% !important;
+    min-height:50px !important;
+    justify-content:flex-start !important;
+    gap:12px !important;
+    padding:10px 14px !important;
+    border:1px solid #dfe7ef !important;
+    border-radius:12px !important;
+    background:linear-gradient(180deg,#ffffff,#f8fafc) !important;
+    color:{SIDEBAR_TEXT} !important;
+    font-size:15px !important;
+    font-weight:500 !important;
+    text-align:left !important;
+    box-shadow:0 2px 6px rgba(16,42,67,.05) !important;
+    transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease;
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button span {{
+    font-size:15px !important;
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stIconMaterial"] {{
+    width:20px !important;
+    height:20px !important;
+    font-size:20px !important;
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="secondary"]:hover {{
+    border-color:#c5ddec !important;
+    background:#f1f8fd !important;
+    color:{ACCENT} !important;
+    transform:translateY(-1px);
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] {{
+    border-color:#bfdbfe !important;
+    border-left:4px solid #0789c8 !important;
+    background:linear-gradient(100deg,#e7f4ff,#f0f8ff) !important;
+    color:{ACCENT} !important;
+    box-shadow:0 3px 9px rgba(16,71,96,.08) !important;
+}}
+[data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] * {{
+    color:{ACCENT} !important;
+    fill:{ACCENT} !important;
 }}
 
 /* ══════════════════════════════════════════════
@@ -394,78 +807,160 @@ div[data-testid="stAlert"]:has(svg[data-testid="stAlertIcon-error"]) span {{
    CUSTOM COMPONENTS
 ══════════════════════════════════════════════ */
 /* KPI cards */
-.kpi-row {{ display:flex; gap:14px; margin-bottom:20px; }}
+.kpi-row {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; margin:4px 0 22px; }}
 .kpi-card {{
-    flex:1; background:{BG2}; border:1px solid {BORDER};
-    border-radius:10px; padding:18px 20px 14px;
-    box-shadow:0 1px 4px rgba(0,0,0,.1);
+    min-width:0; position:relative; overflow:hidden;
+    background:{BG2}; border:1px solid {BORDER};
+    border-radius:14px; padding:18px 20px 16px;
+    box-shadow:0 5px 16px rgba(16,42,67,.06);
 }}
-.kpi-icon {{ font-size:22px; margin-bottom:4px; }}
-.kpi-num  {{ font-size:28px; font-weight:800; color:{KPI_NUM} !important; line-height:1.1; }}
-.kpi-lbl  {{ font-size:12px; color:{TEXT_MUT} !important; margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }}
-
-/* Page title */
-.page-title {{
-    font-size:22px; font-weight:700; color:{TITLE_COL} !important;
-    margin-bottom:4px; letter-spacing:-0.4px;
+.kpi-card::before {{
+    content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, {GOLD}, {ACCENT});
 }}
+.kpi-icon {{ font-size:21px; margin-bottom:8px; }}
+.kpi-num  {{ font-size:29px; font-weight:800; color:{KPI_NUM} !important; line-height:1.1; letter-spacing:-.7px; }}
+.kpi-lbl  {{ font-size:11px; color:{TEXT_MUT} !important; margin-top:6px; text-transform:uppercase; letter-spacing:.8px; font-weight:700; }}
 
-/* Sidebar brand */
-.sidebar-brand {{
-    font-size:17px !important; font-weight:700;
-    color:{TITLE_COL} !important; padding:0 0 4px 0; letter-spacing:-0.3px;
+.filter-panel-title {{
+    padding-top:7px;
+    color:{TITLE_COL} !important;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:1px;
 }}
-.sidebar-sub {{ font-size:11px; color:{TEXT_MUT} !important; margin-bottom:16px; }}
-
-/* Filter section header */
-.filter-header {{
-    font-size:11px; font-weight:700; text-transform:uppercase;
-    letter-spacing:1px; color:{TEXT_MUT} !important; margin:18px 0 6px 0;
+.filter-help {{
+    margin:10px 0 4px;
+    color:{SIDEBAR_MUTED} !important;
+    font-size:12px;
 }}
 
 /* Info banner */
 .info-banner {{
     background:{BANNER_BG}; border:1px solid {BANNER_BR};
-    border-radius:8px; padding:10px 14px;
+    border-radius:12px; padding:12px 16px;
     font-size:13px; color:{BANNER_TX} !important; margin-bottom:14px;
 }}
 .info-banner, .info-banner * {{ color:{BANNER_TX} !important; }}
 
 /* Section divider */
-.section-divider {{ border:none; border-top:1px solid {DIV_COLOR}; margin:20px 0; }}
+.section-divider {{ border:none; border-top:1px solid {DIV_COLOR}; margin:26px 0; }}
 
-/* ══════════════════════════════════════════════
-   ANIMATED TORCH (top-right badge)
-══════════════════════════════════════════════ */
-@keyframes flicker {{
-  0%   {{ opacity:1;   transform:scale(1)   rotate(-2deg); }}
-  25%  {{ opacity:.85; transform:scale(1.05) rotate(2deg);  }}
-  50%  {{ opacity:1;   transform:scale(.97)  rotate(-1deg); }}
-  75%  {{ opacity:.9;  transform:scale(1.03) rotate(1deg);  }}
-  100% {{ opacity:1;   transform:scale(1)   rotate(-2deg); }}
+/* Sports analytics masthead */
+.dashboard-hero {{
+    position:relative; overflow:hidden; isolation:isolate;
+    margin:4px 0 22px; padding:25px 30px 19px;
+    color:#12344a; border:1px solid rgba(20,83,111,.16);
+    border-radius:18px;
+    background:linear-gradient(118deg, #bce7f5 0%, #8bd1e7 56%, #66bfda 100%);
+    box-shadow:0 14px 32px rgba(21,83,111,.16);
 }}
-.torch-wrap {{
-    position:fixed; top:12px; right:68px; z-index:9999;
-    display:flex; align-items:center; gap:8px;
-    background:{TORCH_BG}; border:1px solid {TORCH_BR};
-    border-radius:30px; padding:5px 14px 5px 10px;
-    box-shadow:0 2px 8px rgba(0,0,0,.14);
-    pointer-events:none;
+.dashboard-hero::before {{
+    content:""; position:absolute; z-index:-1; inset:0;
+    opacity:.32;
+    background:repeating-linear-gradient(128deg, transparent 0 34px, rgba(255,255,255,.32) 35px 36px, transparent 37px 70px);
+    mask-image:linear-gradient(90deg, transparent 15%, #000 100%);
 }}
-.torch-flame {{ font-size:22px; animation:flicker 1.6s ease-in-out infinite; display:inline-block; }}
-.torch-label {{ font-size:12px; font-weight:600; color:{TORCH_TX} !important; }}
+.dashboard-hero::after {{
+    content:""; position:absolute; z-index:-1; top:-100px; right:18%;
+    width:260px; height:260px; border:18px solid transparent;
+    border-top-color:rgba(193,55,61,.64); border-right-color:rgba(27,128,92,.62);
+    border-bottom-color:rgba(228,182,77,.78); border-left-color:rgba(20,95,122,.62);
+    border-radius:50%; transform:rotate(-25deg);
+    box-shadow:0 0 0 18px rgba(255,255,255,.18), 0 0 0 36px rgba(20,95,122,.06);
+}}
+.hero-topline, .hero-main, .hero-topline > div, .hero-bottom {{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+}}
+.hero-brand {{
+    color:#12344a !important; font-size:11px; font-weight:800;
+    letter-spacing:1.6px; text-transform:uppercase;
+}}
+.hero-period {{
+    color:#24536a !important; font-size:10px; font-weight:700;
+    letter-spacing:1.3px; text-transform:uppercase;
+}}
+.hero-main {{ align-items:flex-end; padding:24px 0 20px; }}
+.hero-copy {{ max-width:720px; }}
+.hero-kicker {{
+    margin:0 0 8px; color:#805800 !important; font-size:10px;
+    font-weight:800; letter-spacing:2px; text-transform:uppercase;
+}}
+.hero-copy h1 {{
+    margin:0; color:#102a43 !important; font-size:clamp(28px, 3.2vw, 42px);
+    font-weight:800; line-height:1.08; letter-spacing:-1.1px;
+}}
+.hero-copy p {{
+    max-width:650px; margin:10px 0 0; color:#244b60 !important;
+    font-size:14px; line-height:1.55;
+}}
+.hero-view {{
+    min-width:174px; padding:13px 16px;
+    background:rgba(255,255,255,.34); border:1px solid rgba(16,65,90,.16);
+    border-radius:12px; backdrop-filter:blur(8px);
+}}
+.hero-view-label {{
+    color:#315d72 !important; font-size:9px; font-weight:800;
+    letter-spacing:1.5px; text-transform:uppercase;
+}}
+.hero-view-name {{
+    margin-top:5px; color:#102a43 !important; font-size:16px;
+    font-weight:700; white-space:nowrap;
+}}
+.hero-bottom {{
+    justify-content:flex-start; flex-wrap:wrap; gap:8px;
+    padding-top:14px; border-top:1px solid rgba(16,65,90,.18);
+}}
+.hero-chip {{
+    padding:5px 9px; color:#244b60 !important;
+    background:rgba(255,255,255,.28); border:1px solid rgba(16,65,90,.12);
+    border-radius:999px; font-size:9px; font-weight:700;
+    letter-spacing:.8px; text-transform:uppercase;
+}}
+
+[data-testid="stMainBlockContainer"] h2,
+[data-testid="stMainBlockContainer"] h3 {{
+    color:{TITLE_COL} !important; letter-spacing:-.25px;
+}}
+[data-testid="stMainBlockContainer"] [data-testid="stPlotlyChart"] {{
+    margin:5px 0 14px; padding:6px;
+    background:{BG2}; border:1px solid {BORDER}; border-radius:14px;
+    box-shadow:0 4px 16px rgba(16,42,67,.05);
+}}
+[data-testid="stMainBlockContainer"] [data-testid="stMetric"] {{
+    padding:14px 16px; background:{BG2}; border:1px solid {BORDER};
+    border-radius:12px; box-shadow:0 3px 12px rgba(16,42,67,.05);
+}}
+[data-testid="stMainBlockContainer"] button {{
+    border-radius:9px !important; transition:transform .15s ease, box-shadow .15s ease;
+}}
+[data-testid="stMainBlockContainer"] button:hover {{
+    transform:translateY(-1px); box-shadow:0 4px 12px rgba(16,42,67,.12);
+}}
+
+@media (max-width: 720px) {{
+    .stApp {{ --dashboard-header-height:128px; }}
+    [data-testid="stHeader"] {{ top:8px !important; left:8px !important; right:8px !important; height:112px !important; }}
+    [data-testid="stMainBlockContainer"] {{ padding-top:calc(var(--dashboard-header-height) - 16px) !important; }}
+    .dashboard-hero {{ padding:20px 18px 16px; }}
+    .hero-main {{ align-items:flex-start; flex-direction:column; padding:19px 0 16px; }}
+    .hero-view {{ min-width:0; width:100%; }}
+    .hero-period {{ text-align:right; }}
+    .kpi-row {{ grid-template-columns:repeat(2, minmax(0, 1fr)); }}
+    .app-header-brand {{ top:37px; left:18px; right:18px; gap:10px; height:68px; }}
+    .app-header-brand img {{ width:76px; height:54px; }}
+    .app-header-title {{ font-size:20px; }}
+    .app-header-subtitle {{ font-size:12px; }}
+    .app-header-period {{ display:none; }}
+}}
 
 </style>
-
-<!-- Animated torch top-right -->
-<div class="torch-wrap">
-  <span class="torch-flame">🔥</span>
-  <span class="torch-label">P28 · Olympic History</span>
-</div>
 """, unsafe_allow_html=True)
 
 # ── Paths & data ─────────────────────────────────────────────────────────────
 DIR = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(DIR, "olympic_sports_theme.png"), "rb") as logo_file:
+    logo_data = base64.b64encode(logo_file.read()).decode("ascii")
 
 @st.cache_data
 def load_data():
@@ -489,6 +984,9 @@ def load_insights():
     with open(os.path.join(DIR, "insights.json"), encoding="utf-8") as f:
         return json.load(f)
 
+def set_dashboard_page(target: str) -> None:
+    st.session_state["dashboard_page"] = target
+
 df = load_data()
 medals_cy, leaderboard, women, bmi_sport, phys_trend, india, centre_spread = load_agg()
 insights_data = load_insights()
@@ -496,50 +994,177 @@ MEDALS_COLORS = {"Gold":"#f59e0b","Silver":"#9ca3af","Bronze":"#b45309"}
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    # ── Brand + theme toggle row ──────────────────────────────────────────────
-    brand_col, toggle_col = st.columns([3, 1])
-    with brand_col:
-        st.markdown('<div class="sidebar-brand">🏅 P28 · Olympic History</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sidebar-sub">120 years · 1896 – 2016</div>', unsafe_allow_html=True)
-    with toggle_col:
-        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-        # Dark/Light toggle — rendered as a stylish button
-        icon  = "🌙" if not st.session_state.dark_mode else "☀️"
-        label = "Dark" if not st.session_state.dark_mode else "Light"
-        if st.button(f"{icon}", help=f"Switch to {label} mode", key="theme_btn",
-                     use_container_width=True):
-            st.session_state.dark_mode = not st.session_state.dark_mode
-            st.rerun()
+    with st.expander("Student profile", expanded=False):
+        st.markdown(
+            """
+            <div class="student-profile">
+              <div class="student-profile-header">
+                <div class="student-profile-avatar" aria-hidden="true">AD</div>
+                <div>
+                  <div class="student-profile-name">Adhik D Shetty</div>
+                  <div class="student-profile-program">MCA · Year 1</div>
+                </div>
+              </div>
+              <div class="student-profile-divider"></div>
+              <div class="student-profile-fields">
+                <div class="student-profile-field">
+                  <span class="student-profile-label">Registration No.</span>
+                  <span class="student-profile-value">26250103</span>
+                </div>
+                <div class="student-profile-field">
+                  <span class="student-profile-label">Branch</span>
+                  <span class="student-profile-value">MCA</span>
+                </div>
+                <div class="student-profile-field">
+                  <span class="student-profile-label">Year</span>
+                  <span class="student-profile-value">1</span>
+                </div>
+                <div class="student-profile-field">
+                  <span class="student-profile-label">College</span>
+                  <span class="student-profile-value">St. Aloysius College</span>
+                </div>
+                <div class="student-profile-field">
+                  <span class="student-profile-label">Date</span>
+                  <span class="student-profile-value">19/12/2026</span>
+                </div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    st.markdown('<div class="filter-header">Filters</div>', unsafe_allow_html=True)
+    with st.expander("Project details", expanded=False):
+        st.markdown(
+            f"""
+            <div class="project-details">
+              <div class="project-details-brand">
+                <img src="data:image/png;base64,{logo_data}" alt="Olympic rings">
+                <span class="project-details-badge">P28</span>
+              </div>
+              <div class="project-details-title">120 Years of Olympic History</div>
+              <div class="project-details-description">
+                Explore how athlete physiques and women's participation have changed,
+                and how India has performed across 120 years of Olympic history.
+              </div>
+              <div class="project-details-meta">
+                <span class="project-details-pill">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                    <path d="M16 3v4M8 3v4M3 10h18"></path>
+                  </svg>
+                  1896 – 2016
+                </span>
+                <span class="project-details-pill">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                    <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path>
+                  </svg>
+                  Source: Kaggle
+                </span>
+              </div>
+              <a class="project-details-link"
+                 href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results"
+                 target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 3h7v7M10 14 21 3"></path>
+                  <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path>
+                </svg>
+                Open Kaggle Dataset
+              </a>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    year_min, year_max = int(df["Year"].min()), int(df["Year"].max())
+    sports_list = ["All"] + sorted(df["Sport"].unique().tolist())
+    regions_list = ["All"] + sorted(df["region"].dropna().unique().tolist())
+
+    filter_title, reset_column = st.columns([1.2, 0.8])
+    filter_title.markdown('<div class="filter-panel-title">FILTERS</div>', unsafe_allow_html=True)
+    if reset_column.button("Reset All", key="reset_filters"):
+        st.session_state["season"] = "All"
+        st.session_state["years"] = (year_min, year_max)
+        st.session_state["sport"] = "All"
+        st.session_state["sex"] = "All"
+        st.session_state["region"] = "All"
+        st.rerun()
 
     # 1 Season
-    sel_season = st.selectbox("🌍 Season", ["All","Summer","Winter"], key="season")
+    sel_season = st.segmented_control(
+        "🧭 Season",
+        options=["All", "Summer", "Winter"],
+        default="All",
+        key="season",
+        width="stretch",
+    )
 
     # 2 Year range
-    year_min, year_max = int(df["Year"].min()), int(df["Year"].max())
     sel_years = st.slider("📅 Year Range", year_min, year_max, (year_min, year_max), key="years")
 
     # 3 Sport
-    sports_list = ["All"] + sorted(df["Sport"].unique().tolist())
-    sel_sport = st.selectbox("🏃 Sport", sports_list, key="sport")
+    sel_sport = st.selectbox("🏆 Sport", sports_list, key="sport")
 
     # 4 Sex
-    sel_sex_opt = st.selectbox("⚥ Sex", ["All","Male","Female"], key="sex")
+    sel_sex_opt = st.segmented_control(
+        "⚥ Sex",
+        options=["All", "Male", "Female"],
+        default="All",
+        key="sex",
+        width="stretch",
+    )
 
     # 5 Country / NOC
-    regions_list = ["All"] + sorted(df["region"].dropna().unique().tolist())
     sel_region = st.selectbox("🌐 Country / NOC", regions_list, key="region")
 
-    st.markdown('<div class="filter-header">Explore</div>', unsafe_allow_html=True)
-    page = st.radio(
-        "navigate",
-        ["🗂 Data Table", "📋 Profile", "📈 Distribution",
-         "📐 Statistics", "🔗 Correlation", "📊 Visualisations",
-         "💡 Insights", "🌍 Country", "🏅 Sport Explorer", "🔍 Athlete Search"],
-        label_visibility="collapsed",
-        key="page",
+    st.markdown('<div class="filter-help">Filters apply to all charts</div>', unsafe_allow_html=True)
+    navigation_groups = [
+        ("OVERVIEW", [
+            ("🗂 Data Table", "Data Table", ":material/database:"),
+            ("📋 Profile", "Profile", ":material/badge:"),
+            ("📊 Visualisations", "Visualisations", ":material/bar_chart:"),
+            ("💡 Insights", "Insights", ":material/lightbulb:"),
+        ]),
+        ("ANALYTICS", [
+            ("📈 Distribution", "Distribution", ":material/show_chart:"),
+            ("📐 Statistics", "Statistics", ":material/query_stats:"),
+            ("🔗 Correlation", "Correlation", ":material/hub:"),
+        ]),
+        ("OLYMPIC DEEP DIVE", [
+            ("🌍 Country", "Country", ":material/public:"),
+            ("🏅 Sport Explorer", "Sport Explorer", ":material/military_tech:"),
+            ("🔍 Athlete Search", "Athlete Search", ":material/person_search:"),
+        ]),
+    ]
+    valid_pages = {page_value for _, items in navigation_groups for page_value, _, _ in items}
+    if "dashboard_page" not in st.session_state:
+        previous_page = st.session_state.get("page", "🗂 Data Table")
+        st.session_state["dashboard_page"] = (
+            previous_page if previous_page in valid_pages else "🗂 Data Table"
+        )
+
+    st.markdown(
+        f'<div class="explore-nav-heading"><img src="data:image/png;base64,'
+        f'{logo_data}" alt=""><span>EXPLORE</span></div>',
+        unsafe_allow_html=True,
     )
+    for section, items in navigation_groups:
+        st.markdown(
+            f'<div class="nav-section-title">{section}</div>',
+            unsafe_allow_html=True,
+        )
+        for page_value, label, icon in items:
+            button_key = "nav_" + label.lower().replace(" ", "_")
+            st.button(
+                label,
+                key=button_key,
+                icon=icon,
+                type="primary" if st.session_state["dashboard_page"] == page_value else "secondary",
+                use_container_width=True,
+                on_click=set_dashboard_page,
+                args=(page_value,),
+            )
+    page = st.session_state["dashboard_page"]
 
     st.markdown("---")
     st.caption("Source: Kaggle — 120 Years of Olympic History  \nBuilt with IBM Bob 🤖")
@@ -561,6 +1186,62 @@ def apply_filters(d: pd.DataFrame) -> pd.DataFrame:
     return out
 
 dff = apply_filters(df)
+
+# ── Dashboard masthead ────────────────────────────────────────────────────────
+page_icon, active_page = page.split(" ", 1)
+page_descriptions = {
+    "Data Table": "Explore athlete records, Olympic events, and medal outcomes across the full dataset.",
+    "Profile": "Understand dataset coverage, data quality, and athlete demographics.",
+    "Distribution": "Compare athlete characteristics and spot patterns across the field.",
+    "Statistics": "Measure group differences, uncertainty, and statistical relationships.",
+    "Correlation": "Explore how age, physique, participation, and medals move together.",
+    "Visualisations": "Follow participation, athlete trends, and medal stories over time.",
+    "Insights": "Review the key findings, conclusions, and recommendations.",
+    "Country": "Explore country-level participation and Olympic medal histories.",
+    "Sport Explorer": "Compare athlete profiles and medal performance across sports.",
+    "Athlete Search": "Find an athlete and explore their Olympic career.",
+}
+st.markdown(f"""
+<div class="app-header-brand">
+  <img src="data:image/png;base64,{logo_data}" alt="Olympic rings">
+  <div class="app-header-copy">
+    <div class="app-header-title">120 Years of Olympic History</div>
+    <div class="app-header-subtitle">Interactive analysis of athletes, medals, and country performance</div>
+  </div>
+</div>
+<div class="app-header-period">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+    <path d="M16 3v4M8 3v4M3 10h18"></path>
+  </svg>
+  <span>1896 – 2016 DATASET</span>
+</div>
+""", unsafe_allow_html=True)
+st.markdown(f"""
+<section class="dashboard-hero">
+  <div class="hero-topline">
+    <span class="hero-brand">🏅 P28 · OLYMPIC HISTORY</span>
+    <span class="hero-period">ATHENS 1896 — RIO 2016</span>
+  </div>
+  <div class="hero-main">
+    <div class="hero-copy">
+      <p class="hero-kicker">OLYMPIC SPORTS ANALYTICS</p>
+      <h1>120 Years of Olympic History</h1>
+      <p>{page_descriptions[active_page]}</p>
+    </div>
+    <div class="hero-view">
+      <div class="hero-view-label">Current view</div>
+      <div class="hero-view-name">{page_icon} {active_page}</div>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <span class="hero-chip">Summer &amp; Winter Games</span>
+    <span class="hero-chip">Athlete physiques</span>
+    <span class="hero-chip">Women's participation</span>
+    <span class="hero-chip">Medal performance</span>
+  </div>
+</section>
+""", unsafe_allow_html=True)
 
 # ── KPI row ───────────────────────────────────────────────────────────────────
 def kpi_row(d: pd.DataFrame):
@@ -597,7 +1278,6 @@ def kpi_row(d: pd.DataFrame):
 # PAGE — Data Table
 # ══════════════════════════════════════════════════════════════════════════════
 if page == "🗂 Data Table":
-    st.markdown('<div class="page-title">Data Table</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     st.markdown(
@@ -648,7 +1328,6 @@ if page == "🗂 Data Table":
 # PAGE — Profile
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📋 Profile":
-    st.markdown('<div class="page-title">Profile & Data Description</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     st.subheader("Column Profile")
@@ -702,7 +1381,6 @@ elif page == "📋 Profile":
 # PAGE — Distribution
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📈 Distribution":
-    st.markdown('<div class="page-title">Distribution</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     num_col = st.selectbox("Select numeric column", ["Age","Height","Weight","BMI"])
@@ -774,7 +1452,6 @@ elif page == "📈 Distribution":
 # PAGE — Statistics
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📐 Statistics":
-    st.markdown('<div class="page-title">Statistics</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     st.subheader("Group Summary by Sex")
@@ -835,7 +1512,6 @@ elif page == "📐 Statistics":
 # PAGE — Correlation
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🔗 Correlation":
-    st.markdown('<div class="page-title">Correlation</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     num_cols = ["Age","Height","Weight","BMI","Year","Medal_won"]
@@ -890,7 +1566,6 @@ elif page == "🔗 Correlation":
 # PAGE — Visualisations
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "📊 Visualisations":
-    st.markdown('<div class="page-title">Visualisations</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     # 1 Women participation line
@@ -997,7 +1672,6 @@ elif page == "📊 Visualisations":
 # PAGE — Insights
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "💡 Insights":
-    st.markdown('<div class="page-title">Insights & Conclusion</div>', unsafe_allow_html=True)
     kpi_row(dff)
 
     for ins in insights_data["insights"]:
@@ -1028,8 +1702,6 @@ elif page == "💡 Insights":
 # PAGE — Country
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🌍 Country":
-    st.markdown('<div class="page-title">Country Explorer</div>', unsafe_allow_html=True)
-
     country = st.selectbox("Select Country", sorted(leaderboard["region"].tolist()), index=0)
     sub_c   = dff[dff["region"]==country]
     sub_c_m = sub_c[sub_c["Medal_won"]==1].drop_duplicates(subset=["ID","Event","Year"])
@@ -1065,8 +1737,6 @@ elif page == "🌍 Country":
 # PAGE — Sport Explorer
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🏅 Sport Explorer":
-    st.markdown('<div class="page-title">Sport Explorer</div>', unsafe_allow_html=True)
-
     sport = st.selectbox("Select Sport", sorted(dff["Sport"].unique()))
     sub_s = dff[dff["Sport"]==sport]
 
@@ -1112,8 +1782,6 @@ elif page == "🏅 Sport Explorer":
 # PAGE — Athlete Search
 # ══════════════════════════════════════════════════════════════════════════════
 elif page == "🔍 Athlete Search":
-    st.markdown('<div class="page-title">Athlete Search</div>', unsafe_allow_html=True)
-
     name_query = st.text_input("🔍 Search athlete name", placeholder="e.g. Phelps, Bindra, Saina")
     if name_query:
         results = df[df["Name"].str.contains(name_query, case=False, na=False)]
