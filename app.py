@@ -4,6 +4,7 @@ P28 Olympic History — Streamlit Dashboard
 Run:  streamlit run app.py
 """
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -92,6 +93,12 @@ header[data-testid="stHeader"] {{
     border:1px solid #d8e2ec !important;
     border-radius:16px !important;
     box-shadow:0 10px 24px rgba(16,42,67,.12) !important;
+    transition:transform .28s ease, opacity .28s ease !important;
+}}
+html.dashboard-header-hidden [data-testid="stHeader"] {{
+    transform:translateY(-160px) !important;
+    opacity:0 !important;
+    pointer-events:none !important;
 }}
 [data-testid="stHeader"]::before {{
     content:"";
@@ -135,6 +142,11 @@ header[data-testid="stHeader"] {{
     gap:18px;
     height:72px;
     pointer-events:none;
+    transition:transform .28s ease, opacity .28s ease;
+}}
+html.dashboard-header-hidden .app-header-brand {{
+    transform:translateY(-180px);
+    opacity:0;
 }}
 .app-header-brand img {{
     display:block;
@@ -182,6 +194,11 @@ header[data-testid="stHeader"] {{
     letter-spacing:.2px;
     white-space:nowrap;
     pointer-events:none;
+    transition:transform .28s ease, opacity .28s ease;
+}}
+html.dashboard-header-hidden .app-header-period {{
+    transform:translateY(-180px);
+    opacity:0;
 }}
 .app-header-period svg {{
     width:16px;
@@ -199,9 +216,286 @@ header[data-testid="stHeader"] {{
 [data-testid="stSidebar"] {{
     top:var(--dashboard-header-height) !important;
     height:calc(100vh - var(--dashboard-header-height)) !important;
+    transition:top .28s ease, height .28s ease;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] {{
+    left:12px !important;
+    top:0 !important;
+    height:100vh !important;
+    width:96px !important;
+    min-width:96px !important;
+    max-width:96px !important;
+    background:transparent !important;
+    border:0 !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] {{
+    position:fixed !important;
+    left:12px !important;
+    right:auto !important;
+    top:var(--dashboard-header-height) !important;
+    height:calc(100vh - var(--dashboard-header-height)) !important;
+    width:96px !important;
+    min-width:96px !important;
+    max-width:96px !important;
+    transform:none !important;
+    background:transparent !important;
+    border:0 !important;
+    z-index:999 !important;
+}}
+html.dashboard-header-hidden:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] {{
+    top:0 !important;
+    height:100vh !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] > div:first-child {{
+    width:96px !important;
+    min-width:96px !important;
+    max-width:96px !important;
+    position:relative !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stMain"] {{
+    width:calc(100% - 108px) !important;
+    margin-left:108px !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) button[data-testid="stExpandSidebarButton"] {{
+    display:none !important;
 }}
 [data-testid="stSidebarUserContent"] {{
     transform:translateY(-60px);
+}}
+[data-testid="stSidebarHeader"] {{
+    position:relative !important;
+    z-index:3 !important;
+}}
+.st-key-expand_icon_rail {{
+    display:none !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] > div:first-child,
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] > div:first-child {{
+    overflow:hidden !important;
+    border:1px solid rgba(48,204,105,.72) !important;
+    border-radius:24px !important;
+    background:rgba(16,21,22,.94) !important;
+    box-shadow:0 12px 30px rgba(0,0,0,.32), inset 0 0 18px rgba(255,255,255,.035),
+        0 0 14px rgba(48,204,105,.10) !important;
+    backdrop-filter:blur(14px);
+}}
+html.dashboard-header-hidden [data-testid="stSidebarUserContent"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"] {{
+    overflow-x:hidden !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"] {{
+    width:100% !important;
+    min-width:0 !important;
+    height:calc(100% - 16px) !important;
+    max-height:calc(100% - 16px) !important;
+    overflow-y:auto !important;
+    scrollbar-width:none;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"]::-webkit-scrollbar {{
+    display:none;
+}}
+html.dashboard-header-hidden [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {{
+    align-items:center !important;
+    gap:10px !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {{
+    gap:6px !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] > :not([class*="st-key-nav_"]):not([class*="st-key-expand_icon_rail"]):not(:has(.explore-nav-heading)),
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] > :not([class*="st-key-nav_"]):not([class*="st-key-expand_icon_rail"]):not(:has(.explore-nav-heading)) {{
+    display:none !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail {{
+    display:flex !important;
+    justify-content:center !important;
+    width:100% !important;
+    margin-top:10px !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail button {{
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:36px !important;
+    min-width:36px !important;
+    max-width:36px !important;
+    min-height:36px !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:10px !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:#d5dfd9 !important;
+    font-size:15px !important;
+    font-weight:800 !important;
+    letter-spacing:-2px !important;
+    transition:transform .16s ease, background .16s ease, color .16s ease !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail button:hover {{
+    transform:translateX(1px);
+    background:rgba(48,204,105,.14) !important;
+    color:#39d979 !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail button:active {{
+    transform:scale(.94);
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail button:focus-visible {{
+    outline:2px solid #39d979 !important;
+    outline-offset:2px !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .st-key-expand_icon_rail button p {{
+    margin:0 !important;
+    color:#d5dfd9 !important;
+    font-size:15px !important;
+    font-weight:800 !important;
+    letter-spacing:-2px !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] > div:first-child::before {{
+    position:absolute;
+    top:14px;
+    left:calc(50% - 17px);
+    z-index:2;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#f87171;
+    box-shadow:20px 0 #facc15, 40px 0 #35d879;
+    content:"";
+    pointer-events:none;
+}}
+html.dashboard-header-hidden .explore-nav-heading,
+html:has(button[data-testid="stExpandSidebarButton"]) .explore-nav-heading {{
+    justify-content:center;
+    margin:10px 0 18px;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) .explore-nav-heading {{
+    margin-top:12px;
+}}
+html.dashboard-header-hidden .explore-nav-heading img,
+html:has(button[data-testid="stExpandSidebarButton"]) .explore-nav-heading img {{
+    width:48px;
+    height:34px;
+}}
+html.dashboard-header-hidden .explore-nav-heading span,
+html:has(button[data-testid="stExpandSidebarButton"]) .explore-nav-heading span {{
+    display:none;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] {{
+    display:flex !important;
+    justify-content:center !important;
+    width:100% !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button,
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button {{
+    position:relative !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:54px !important;
+    min-width:54px !important;
+    max-width:54px !important;
+    min-height:48px !important;
+    padding:0 !important;
+    gap:0 !important;
+    border:1px solid transparent !important;
+    border-radius:15px !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:#d5dfd9 !important;
+}}
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button {{
+    min-height:40px !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stMarkdownContainer"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stMarkdownContainer"] {{
+    display:none !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stIconMaterial"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stIconMaterial"] {{
+    width:23px !important;
+    height:23px !important;
+    font-size:23px !important;
+    color:#d5dfd9 !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button span,
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button span {{
+    color:#d5dfd9 !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"],
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] {{
+    border-color:rgba(48,204,105,.32) !important;
+    background:rgba(48,204,105,.14) !important;
+    box-shadow:0 0 18px rgba(48,204,105,.13) !important;
+    color:#39d979 !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] span,
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] span {{
+    color:#39d979 !important;
+}}
+html.dashboard-header-hidden [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"]::before,
+html:has(button[data-testid="stExpandSidebarButton"]) [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"]::before {{
+    position:absolute;
+    top:50%;
+    left:-10px;
+    width:3px;
+    height:24px;
+    border-radius:999px;
+    background:#39d979;
+    box-shadow:0 0 10px rgba(57,217,121,.7);
+    content:"";
+    transform:translateY(-50%);
+}}
+
+/* Keep the sidebar collapse control clear and easy to reach */
+[data-testid="stSidebarCollapseButton"] {{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+}}
+[data-testid="stSidebarCollapseButton"] button {{
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    padding:0 !important;
+    border:1px solid rgba(255,255,255,.28) !important;
+    border-radius:11px !important;
+    background:linear-gradient(145deg,{ACCENT},#0f617d) !important;
+    box-shadow:0 5px 13px rgba(16,42,67,.24) !important;
+    color:#ffffff !important;
+    font-size:0 !important;
+    font-weight:900 !important;
+    line-height:1 !important;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease !important;
+}}
+[data-testid="stSidebarCollapseButton"] button svg {{
+    display:none !important;
+}}
+html [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button [data-testid="stIconMaterial"] {{
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:24px !important;
+    height:24px !important;
+    color:#ffffff !important;
+    font-size:23px !important;
+    line-height:1 !important;
+}}
+[data-testid="stSidebarCollapseButton"] button:hover {{
+    transform:translateY(-1px) scale(1.04);
+    background:linear-gradient(145deg,#168caf,#0f6885) !important;
+    box-shadow:0 8px 18px rgba(16,42,67,.28) !important;
+}}
+[data-testid="stSidebarCollapseButton"] button:active {{
+    transform:scale(.95);
+    box-shadow:0 2px 6px rgba(16,42,67,.22) !important;
+}}
+[data-testid="stSidebarCollapseButton"] button:focus-visible {{
+    outline:3px solid rgba(22,132,165,.35) !important;
+    outline-offset:2px !important;
 }}
 
 /* Sidebar text — only direct content elements, not all divs */
@@ -994,6 +1288,10 @@ MEDALS_COLORS = {"Gold":"#f59e0b","Silver":"#9ca3af","Bronze":"#b45309"}
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
+    if st.button(">>", key="expand_icon_rail", help="Expand sidebar"):
+        st.session_state["expand_sidebar_from_rail"] = True
+    st.markdown('<div class="filter-panel-title">DASHBOARD</div>', unsafe_allow_html=True)
+
     with st.expander("Student profile", expanded=False):
         st.markdown(
             """
@@ -1169,6 +1467,21 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Source: Kaggle — 120 Years of Olympic History  \nBuilt with IBM Bob 🤖")
 
+if st.session_state.pop("expand_sidebar_from_rail", False):
+    components.html(
+        """
+        <script>
+        const expandButton = window.parent.document.querySelector(
+            'button[data-testid="stExpandSidebarButton"]'
+        );
+        if (expandButton) {
+            expandButton.click();
+        }
+        </script>
+        """,
+        height=0,
+    )
+
 # ── Filter helper ─────────────────────────────────────────────────────────────
 def apply_filters(d: pd.DataFrame) -> pd.DataFrame:
     out = d.copy()
@@ -1217,6 +1530,54 @@ st.markdown(f"""
   <span>1896 – 2016 DATASET</span>
 </div>
 """, unsafe_allow_html=True)
+components.html(
+    """
+    <script>
+    const appWindow = window.parent;
+    const root = appWindow.document.documentElement;
+    const scrollTarget = appWindow.document.querySelector('[data-testid="stMain"]');
+    if (appWindow.__dashboardHeaderScrollHandler && appWindow.__dashboardHeaderScrollTarget) {
+        appWindow.__dashboardHeaderScrollTarget.removeEventListener(
+            "scroll",
+            appWindow.__dashboardHeaderScrollHandler
+        );
+    }
+
+    let previousY = scrollTarget.scrollTop;
+    let previousDirection = 0;
+    let directionDistance = 0;
+    const onScroll = () => {
+        const currentY = scrollTarget.scrollTop;
+        const delta = currentY - previousY;
+
+        if (currentY <= 20) {
+            root.classList.remove("dashboard-header-hidden");
+            previousDirection = 0;
+            directionDistance = 0;
+        } else if (delta !== 0) {
+            const direction = Math.sign(delta);
+            directionDistance = direction === previousDirection
+                ? directionDistance + Math.abs(delta)
+                : Math.abs(delta);
+            previousDirection = direction;
+
+            if (directionDistance >= 12 && direction > 0 && currentY > 80) {
+                root.classList.add("dashboard-header-hidden");
+            } else if (directionDistance >= 12 && direction < 0) {
+                root.classList.remove("dashboard-header-hidden");
+            }
+        }
+
+        previousY = currentY;
+    };
+
+    appWindow.__dashboardHeaderScrollHandler = onScroll;
+    appWindow.__dashboardHeaderScrollTarget = scrollTarget;
+    scrollTarget.addEventListener("scroll", onScroll, { passive: true });
+    </script>
+    """,
+    height=0,
+)
 st.markdown(f"""
 <section class="dashboard-hero">
   <div class="hero-topline">
